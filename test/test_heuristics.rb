@@ -230,6 +230,13 @@ class TestHeuristics < Minitest::Test
     }, alt_name="man.#{n}")
   end
 
+  def test_a68_by_heuristics
+    assert_heuristics({
+      "ALGOL 68" => all_fixtures("ALGOL 68", "*.a68"),
+      nil => Dir.glob("#{fixtures_path}/Generic/a68/nil/*")
+    })
+  end
+
   def test_action_by_heuristics
     assert_heuristics({
       "ROS Interface" => all_fixtures("ROS Interface", "*.action"),

@@ -1,0 +1,36 @@
+; hexout.a68 - write the bytes of a text as hexadecimal digits
+; Motorola 6800; the character output routine of the monitor is at OUTCH.
+
+OUTCH   EQU     $E1D1           ; monitor: write the character in A
+
+        ORG     $0100
+
+START   LDX     #TEXT
+LOOP    LDAA    0,X             ; A := the next byte; a zero byte ends the text
+        BEQ     DONE
+        BSR     OUTHEX
+        LDAA    #$20
+        JSR     OUTCH
+        INX
+        BRA     LOOP
+DONE    SWI
+
+; write A as two digits
+OUTHEX  PSHA
+        LSRA
+        LSRA
+        LSRA
+        LSRA
+        BSR     DIGIT
+        PULA
+        ANDA    #$0F
+DIGIT   ADDA    #$30
+        CMPA    #$39
+        BLS     PUT
+        ADDA    #7              ; A to F
+PUT     JMP     OUTCH
+
+TEXT    FCC     "ALGOL 68"
+        FCB     0
+
+        END     START

@@ -1,0 +1,52 @@
+* blocks.a68 - block routines for a Motorola 68000 monitor
+*
+* copy:   move d0.l bytes from (a0) to (a1); the areas may overlap
+* length: the length of the string at (a0), which a zero byte ends, in d0
+* sum:    the 16-bit sum of d0.l bytes at (a0), in d1
+*
+* All registers but the result are kept.
+
+        xdef    copy,length,sum
+
+        section text
+
+begin
+copy    movem.l d0/a0-a1,-(sp)
+        tst.l   d0
+        beq.s   copied
+        cmpa.l  a0,a1
+        bhi.s   backward        destination above source: from the end
+forward move.b  (a0)+,(a1)+
+        subq.l  #1,d0
+        bne.s   forward
+        bra.s   copied
+backward
+        adda.l  d0,a0
+        adda.l  d0,a1
+down    move.b  -(a0),-(a1)
+        subq.l  #1,d0
+        bne.s   down
+copied  movem.l (sp)+,d0/a0-a1
+        rts
+
+length  move.l  a0,-(sp)
+        moveq   #-1,d0
+count   addq.l  #1,d0           d0 := d0 + 1 while the byte is not zero
+        tst.b   (a0)+
+        bne.s   count
+        movea.l (sp)+,a0
+        rts
+
+sum     movem.l d0/d2/a0,-(sp)
+        moveq   #0,d1
+        moveq   #0,d2
+        tst.l   d0
+        beq.s   summed
+next    move.b  (a0)+,d2
+        add.w   d2,d1
+        subq.l  #1,d0
+        bne.s   next
+summed  movem.l (sp)+,d0/d2/a0
+        rts
+
+        end

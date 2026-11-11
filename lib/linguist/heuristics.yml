@@ -56,6 +56,33 @@ disambiguations:
     - named_pattern: man-title
     - named_pattern: man-heading
   - language: Roff
+- extensions: ['.a68']
+  rules:
+  # `.a68` is also the extension of assembly sources for the Motorola 68000 and
+  # 6800 and of data files (the nuclides of mass number 68 in Geant4's decay
+  # data), which no language claims: a file is ALGOL 68 only when it shows a
+  # construct of the language and no assembler statement.
+  - language: ALGOL 68
+    and:
+    - pattern:
+      # The words that close a clause, in capitals (UPPER stropping)
+      - '(?:^|[ \t;)])(?:ESAC|FED|FI|OD)(?:[ \t;,)]|\r?$)'
+      # or in small letters (reserved words), before a separator or the end of the line
+      - '(?:^|[ \t;)])(?:esac|fi|od)[ \t]*(?:[;,)]|\r?$)'
+      # or between apostrophes (quote stropping)
+      - "'(?i:begin|esac|fi|od|proc|mode)'"
+      # A routine, mode or module declaration, an access clause
+      - '\b(?:PROC|proc)[ \t]+[a-z][a-z0-9_ \t]*='
+      - '\b(?:MODE|mode|MODULE|module)[ \t]+[A-Z][A-Za-z0-9_]*[ \t]*='
+      - '^[ \t]*(?:ACCESS|access)[ \t]+[A-Z][A-Za-z0-9_]*[ \t]*(?:[,(]|\r?$)'
+      # A closed clause that begins a line and ends the text
+      - '^[ \t]*(?:BEGIN|begin)(?:[ \t]|\r?$)[\s\S]*\b(?:END|end)[\s.;)]*\z'
+      # The end of a module or program of ALGOL 68RS
+      - '(?:^|[ \t;)])FINISH[\s)]*\z'
+      # A call of the transput routines with a row display
+      - '\b(?:print|printf|write|read)[ \t]*\(\('
+    # An instruction or directive of an assembler, after an optional label
+    - negative_pattern: '(?i)^(?:[a-z_.$@][\w.$@]*:?)?[ \t]+(?:move(?:[aq]|m|\.[bwl])|mov[bwl]|movem[lw]|lea|pea|jsr|jbsr|rts|bsr|jmp|unlk|d[cs]\.[bwl]|equ|fcb|fdb|fcc|rmb|ldaa|ldab|staa|stab)(?:\.[bwls])?(?:[ \t]|\r?$)'
 - extensions: ['.action']
   rules:
   - language: ROS Interface
