@@ -69,6 +69,8 @@ vendor/grammars/Luau.tmLanguage:
 - source.luau
 vendor/grammars/MATLAB-Language-grammar:
 - source.matlab
+vendor/grammars/MDsveX:
+- text.html.pfm
 vendor/grammars/MQL5-sublime:
 - source.mql5
 vendor/grammars/MagicPython:
@@ -190,6 +192,8 @@ vendor/grammars/VBDotNetSyntax:
 - source.vbnet
 vendor/grammars/VSC-BBCode:
 - text.bbcode
+vendor/grammars/VSCodeHighlightForMaple:
+- source.maple
 vendor/grammars/Vala-TMBundle:
 - source.vala
 vendor/grammars/VscodeAdblockSyntax:
@@ -220,8 +224,9 @@ vendor/grammars/aidl-language:
 - source.aidl
 vendor/grammars/aleo-linguist:
 - source.aleo
-vendor/grammars/ampl:
+vendor/grammars/ampl-plugin-official:
 - source.ampl
+- source.ampl.dat
 vendor/grammars/android-system-tools:
 - source.bp
 vendor/grammars/ant.tmbundle:
@@ -254,7 +259,6 @@ vendor/grammars/astro:
 - text.html.markdown.astro
 vendor/grammars/atom-editorconfig:
 - source.editorconfig
-- text.plain
 vendor/grammars/atom-firestore-grammar:
 - source.firestore
 vendor/grammars/atom-fstar:
@@ -269,9 +273,6 @@ vendor/grammars/atom-language-innosetup:
 vendor/grammars/atom-language-julia:
 - source.julia
 - source.julia.console
-vendor/grammars/atom-language-nextflow:
-- source.nextflow
-- source.nextflow-groovy
 vendor/grammars/atom-language-p4:
 - source.p4
 vendor/grammars/atom-language-perl6:
@@ -288,8 +289,12 @@ vendor/grammars/atom-miniyaml:
 vendor/grammars/atom-salt:
 - source.python.salt
 - source.yaml.salt
+vendor/grammars/atom-silverstripe:
+- text.html.ss
 vendor/grammars/ats:
 - source.ats
+vendor/grammars/avisynth-textmate:
+- source.avisynth
 vendor/grammars/avro.tmLanguage:
 - source.avro
 vendor/grammars/awk-sublime:
@@ -335,6 +340,8 @@ vendor/grammars/carto-atom:
 - source.css.mss
 vendor/grammars/cds-textmate-grammar:
 - source.cds
+vendor/grammars/cedar-tm-grammar:
+- source.cedar
 vendor/grammars/ceylon-sublimetext:
 - source.ceylon
 vendor/grammars/chapel-tmbundle:
@@ -349,6 +356,8 @@ vendor/grammars/code-peggy-language:
 vendor/grammars/common-lisp-tmlanguage:
 - markdown.commonlisp.codeblock
 - source.commonlisp
+vendor/grammars/compact:
+- source.compact
 vendor/grammars/conllu-linguist-grammar:
 - text.conllu
 vendor/grammars/cool-tmbundle:
@@ -381,10 +390,14 @@ vendor/grammars/daslang-grammar:
 - source.daslang
 vendor/grammars/data-weave-tmLanguage:
 - source.data-weave
+vendor/grammars/dax-grammar:
+- source.dax
 vendor/grammars/denizenscript-grammar:
 - source.denizenscript
 vendor/grammars/desktop.tmbundle:
 - source.desktop
+vendor/grammars/device-modeling-language:
+- source.dml
 vendor/grammars/diff.tmbundle:
 - source.diff
 vendor/grammars/dm-syntax:
@@ -395,6 +408,8 @@ vendor/grammars/dylan.tmbundle:
 - source.makegen
 vendor/grammars/earthfile-grammar:
 - source.earthfile
+vendor/grammars/easycrypt-vscode:
+- source.easycrypt
 vendor/grammars/ec.tmbundle:
 - source.c.ec
 vendor/grammars/ecl-tmLanguage:
@@ -451,6 +466,9 @@ vendor/grammars/godot-vscode-plugin:
 - source.gdresource
 - source.gdscript
 - source.gdshader
+vendor/grammars/goose:
+- markdown.goose.codeblock
+- source.goose
 vendor/grammars/grace:
 - source.grace
 vendor/grammars/gradle.tmbundle:
@@ -601,6 +619,7 @@ vendor/grammars/language-etc:
 - etc
 - injections.etc
 - source.2da
+- source.astylerc
 - source.bc
 - source.c.calendar
 - source.c.nwscript
@@ -622,6 +641,7 @@ vendor/grammars/language-etc:
 - source.gtkrc
 - source.hgignore
 - source.hosts
+- source.indent-profile
 - source.ini.npmrc
 - source.inputrc
 - source.interp
@@ -823,6 +843,10 @@ vendor/grammars/language-restructuredtext:
 - text.restructuredtext
 vendor/grammars/language-ring:
 - source.ring
+vendor/grammars/language-riscos:
+- source.armasm
+- source.bbcbasic
+- source.cmhg
 vendor/grammars/language-roff:
 - hidden.manref
 - source.context
@@ -878,6 +902,8 @@ vendor/grammars/language-turing:
 - source.turing
 vendor/grammars/language-typelanguage:
 - source.tl
+vendor/grammars/language-vim9:
+- source.vim
 vendor/grammars/language-viml:
 - source.vim-snippet
 - source.viml
@@ -944,6 +970,9 @@ vendor/grammars/mediawiki.tmbundle:
 - text.html.mediawiki
 vendor/grammars/mercury-tmlanguage:
 - source.mercury
+vendor/grammars/metapost-plugin:
+- source.metafont
+- source.metapost
 vendor/grammars/metta-textmate-linguist:
 - source.metta
 vendor/grammars/miniscript-textmate-linguist:
@@ -1062,7 +1091,8 @@ vendor/grammars/rez.tmbundle:
 - source.rez
 vendor/grammars/riot-syntax-highlight:
 - text.html.riot
-vendor/grammars/roc-vscode-unofficial:
+vendor/grammars/roc-vscode:
+- markdown.roc.codeblock
 - source.roc
 vendor/grammars/ros-tmlanguage:
 - source.rosmsg
@@ -1086,8 +1116,13 @@ vendor/grammars/selinux-policy-languages:
 vendor/grammars/shaders-tmLanguage:
 - source.hlsl
 - source.shaderlab
+vendor/grammars/skript-grammar:
+- source.skript
 vendor/grammars/slang-vscode-extension:
 - source.slang
+vendor/grammars/slice-tools:
+- source.ice
+- source.slice
 vendor/grammars/slint-tmLanguage:
 - source.slint
 vendor/grammars/smali-sublime:
@@ -1211,6 +1246,9 @@ vendor/grammars/syntax:
 - source.sentinel
 vendor/grammars/syntax-mcfunction:
 - source.mcfunction
+vendor/grammars/sysml-v2-textmate:
+- source.kerml
+- source.sysml
 vendor/grammars/tact-sublime:
 - source.tact
 vendor/grammars/tcl.tmbundle:
@@ -1241,6 +1279,8 @@ vendor/grammars/ton-language-server:
 - source.tasm
 - source.tlb
 - source.tolk
+vendor/grammars/tsrx:
+- source.tsrx
 vendor/grammars/turtle.tmbundle:
 - source.sparql
 - source.turtle
@@ -1251,6 +1291,8 @@ vendor/grammars/typst-grammar:
 vendor/grammars/ucode-lsp:
 - source.ucode
 - source.ucode-template
+vendor/grammars/uiua-vscode:
+- source.uiua
 vendor/grammars/verilog.tmbundle:
 - source.verilog
 vendor/grammars/verse-grammar:
@@ -1308,6 +1350,8 @@ vendor/grammars/vscode-curry:
 - markdown.curry.codeblock
 - source.curry
 - source.icurry
+vendor/grammars/vscode-dataflex:
+- source.dataflex
 vendor/grammars/vscode-euphoria:
 - source.euphoria
 vendor/grammars/vscode-fastly-vcl:
@@ -1353,6 +1397,8 @@ vendor/grammars/vscode-ibmi-languages:
 - source.pnlgrp
 - source.rpg
 - source.rpgle
+vendor/grammars/vscode-ifc:
+- source.ifc
 vendor/grammars/vscode-janet:
 - source.janet
 vendor/grammars/vscode-jest:
@@ -1367,6 +1413,11 @@ vendor/grammars/vscode-kdl:
 - source.kdl
 vendor/grammars/vscode-kolmafia-ash:
 - source.ash
+vendor/grammars/vscode-language-nextflow:
+- markdown.nextflow.codeblock
+- source.nextflow
+- source.nextflow-config
+- source.nextflow-groovy
 vendor/grammars/vscode-lean:
 - markdown.lean.codeblock
 - source.lean
@@ -1456,9 +1507,6 @@ vendor/grammars/vscode-scala-syntax:
 - source.scala
 vendor/grammars/vscode-singularity:
 - source.singularity
-vendor/grammars/vscode-slice:
-- source.ice
-- source.slice
 vendor/grammars/vscode-teal:
 - source.teal
 vendor/grammars/vscode-tmdl:
