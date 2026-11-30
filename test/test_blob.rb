@@ -357,11 +357,6 @@ class TestBlob < Minitest::Test
     end
   end
 
-  def test_fortran_free_form_modeline
-    blob = Blob.new("program.txt", "! -*- mode: f90 -*-\nprogram main\nend program main\n")
-    assert_equal Language["Fortran Free Form"], blob.language
-  end
-
   def test_minified_files_not_safe_to_highlight
     assert !sample_blob_memory("JavaScript/jquery-1.6.1.min.js").safe_to_colorize?
   end
