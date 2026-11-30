@@ -11,6 +11,25 @@ By participating, you are expected to uphold this code.
 
 The majority of contributions won't need to touch any Ruby code at all.
 
+
+## Table of Contents
+
+- [Setting up a working environment](#setting-up-a-working-environment)
+   - [Using GitHub Codespaces](#using-github-codespaces)
+   - [Using the dev container locally](#using-the-dev-container-locally)
+   - [Using your local system without the dev container](#using-your-local-system-without-the-dev-container)
+      - [Dependencies](#dependencies)
+      - [Getting started](#getting-started)
+- [Adding an extension to a language](#adding-an-extension-to-a-language)
+- [Adding a language](#adding-a-language)
+- [Fixing a misclassified language](#fixing-a-misclassified-language)
+- [Fixing syntax highlighting](#fixing-syntax-highlighting)
+- [Changing the source of a syntax highlighting grammar](#changing-the-source-of-a-syntax-highlighting-grammar)
+- [Changing the color associated with a language](#changing-the-color-associated-with-a-language)
+- [Language extension and filename usage requirements](#language-extension-and-filename-usage-requirements)
+- [Testing](#testing)
+
+
 ## Setting up a working environment
 
 In order to start contributing to Linguist, you will need to setup your working environment.
@@ -54,6 +73,12 @@ On Ubuntu:
 apt-get install cmake pkg-config libicu-dev docker.io ruby ruby-dev zlib1g-dev build-essential libssl-dev
 ```
 
+On Ubuntu 26.04, also install Rugged's static OpenSSL dependencies:
+
+```bash
+apt-get install libjitterentropy3-dev libzstd-dev
+```
+
 The latest version of Bundler can be installed with `gem install bundler`.
 
 #### Getting started
@@ -88,7 +113,8 @@ To add support for a new extension:
    The more representative of the structure of the language, the better.
 
   > [!IMPORTANT]
-  > "Hello world" and other examples found in tutorials will not be accepted.
+  > - "Hello world" and other examples found in tutorials will not be accepted.
+  > - Samples must not be too big; if a file isn't fully displayed in the diff view. Use a smaller file.
 
 3. Open a pull request, linking to a [GitHub search result][search-example] showing in-the-wild usage.
    If you are adding a sample, please state clearly the license covering the code.
@@ -133,7 +159,8 @@ To add support for a new language:
    The more representative of the structure of the language, the better.
 
   > [!IMPORTANT]
-  > "Hello world" and other examples found in tutorials will not be accepted.
+  > - "Hello world" and other examples found in tutorials will not be accepted.  
+  > - Samples must not be too big; if a file isn't fully displayed in the diff view. Use a smaller file.
 
 4. Generate a unique ID for your language by running `script/update-ids`.
 5. Open a pull request, linking to [GitHub search results][search-example] showing in-the-wild usage.
@@ -223,7 +250,7 @@ Note that there are [limitations][search-limitations] imposed on what results ar
 
 The usage requirements are:
 
-- at least 2000 files per extension or filenme indexed in the last year (the number you see at the top of the search results), excluding forks, for extensions or filenames expected to occur more than once per repo, like Ruby's `.rb` extension.
+- at least 2000 files per extension or filename indexed in the last year (the number you see at the top of the search results), excluding forks, for extensions or filenames expected to occur more than once per repo, like Ruby's `.rb` extension.
 - at least 200 files per extension or filename indexed in the last year, excluding forks, for extensions or filenames expected to only occur once per repo, like a `Makefile`.
 - the results should show a reasonable distribution across unique `:user/:repo` combinations assessed by manually and randomly clicking through the results. 
   If particular users are showing a high proportion of the results, for example the primary language owner, we will filter out those users using `-user:<username>` to reduce their impact on the assessment.
@@ -243,6 +270,9 @@ You can test the classifier locally with:
 ```bash
 bundle exec script/cross-validation --test
 ```
+
+With `--test`, successful sample results are hidden; failed samples and the error count summary are still shown.
+Omit `--test` to see every sample result.
 
 Sometimes getting the tests running can be too much work, especially if you don't have much Ruby experience.
 It's okay: be lazy and let [GitHub Actions](https://github.com/features/actions) run the tests for you.
