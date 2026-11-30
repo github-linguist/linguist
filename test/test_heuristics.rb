@@ -1396,7 +1396,7 @@ class TestHeuristics < Minitest::Test
   def test_vim_by_heuristics
     assert_heuristics({
       "Vim9 Script" => all_fixtures("Vim9 Script", "*.vim"),
-      "Vim Script" => all_fixtures("Vim Script", "*.vim")
+      "Vim script" => all_fixtures("Vim script", "*.vim")
     })
   end
 
