@@ -216,6 +216,16 @@ disambiguations:
     pattern: '^class'
   - language: OpenCL
     pattern: '\/\* |\/\/ |^\}'
+- extensions: ['.clp']
+  rules:
+  - language: CLIPS
+    pattern: '^\s*\((?:deffacts|deffunction|defglobal|defmodule|defrule|deftemplate)\b'
+  - language: CLLE
+    pattern:
+    - '(?i)^\d*\s*(?:[a-z][a-z0-9_]*:\s*)?PGM\b'
+    - '(?i)\bENDPGM\b'
+    - '(?i)\bDCL\s+(?:VAR\()?&'
+    - '(?i)\b(?:CHGVAR|MONMSG)\b'
 - extensions: ['.cls']
   rules:
   - language: Visual Basic 6.0

@@ -370,6 +370,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_clp_by_heuristics
+    assert_heuristics({
+      "CLIPS" => all_fixtures("CLIPS", "*.clp"),
+      "CLLE" => all_fixtures("CLLE", "*.clp")
+    })
+  end
+
   def test_cls_by_heuristics
     assert_heuristics({
       "Visual Basic 6.0" => all_fixtures("Visual Basic 6.0", "*.cls"),
