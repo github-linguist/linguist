@@ -159,11 +159,23 @@ APL:
   - apl
   - aplx
   - dyalog
+  - dyalogscript
   tm_scope: source.apl
   ace_mode: text
   codemirror_mode: apl
   codemirror_mime_type: text/apl
   language_id: 6
+ARM Assembly:
+  type: programming
+  color: "#eeeebb"
+  group: Assembly
+  aliases:
+  - armasm
+  extensions:
+  - ".s"
+  tm_scope: source.armasm
+  ace_mode: text
+  language_id: 97814729
 ASL:
   type: programming
   ace_mode: asl
@@ -433,6 +445,19 @@ ArkTS:
   codemirror_mode: javascript
   codemirror_mime_type: application/typescript
   language_id: 56341321
+Artistic Style Configuration:
+  type: data
+  color: "#8ea8ff"
+  filenames:
+  - ".astylerc"
+  aliases:
+  - astyle
+  - astylerc
+  tm_scope: source.astylerc
+  ace_mode: properties
+  codemirror_mode: properties
+  codemirror_mime_type: text/x-properties
+  language_id: 254551626
 AsciiDoc:
   type: prose
   color: "#73a0c5"
@@ -609,6 +634,16 @@ BASIC:
   ace_mode: basic
   color: "#ff0000"
   language_id: 28923963
+BBC BASIC:
+  type: programming
+  color: "#004499"
+  aliases:
+  - bbcbasic
+  extensions:
+  - ".bas"
+  tm_scope: source.bbcbasic
+  ace_mode: text
+  language_id: 980104359
 BBCode:
   type: markup
   extensions:
@@ -687,6 +722,7 @@ Bend:
   - ".bend"
   tm_scope: source.bend
   ace_mode: text
+  color: "#8b83b5"
   language_id: 571794812
 Berry:
   type: programming
@@ -1209,6 +1245,14 @@ CartoCSS:
   ace_mode: text
   tm_scope: source.css.mss
   language_id: 53
+Cedar:
+  type: programming
+  color: "#51732F"
+  extensions:
+  - ".cedar"
+  tm_scope: source.cedar
+  ace_mode: text
+  language_id: 658370221
 Ceylon:
   type: programming
   color: "#dfa535"
@@ -1496,6 +1540,14 @@ Common Workflow Language:
   color: "#B5314C"
   tm_scope: source.cwl
   language_id: 988547172
+Compact:
+  type: programming
+  color: "#3d6bfc"
+  extensions:
+  - ".compact"
+  tm_scope: source.compact
+  ace_mode: text
+  language_id: 150469806
 Component Pascal:
   type: programming
   color: "#B0CE4E"
@@ -1688,6 +1740,16 @@ D2:
   tm_scope: source.d2
   ace_mode: text
   language_id: 37531557
+DAX:
+  type: programming
+  color: "#F7E17C"
+  extensions:
+  - ".dax"
+  aliases:
+  - data analysis expressions
+  tm_scope: source.dax
+  ace_mode: text
+  language_id: 968586875
 DIGITAL Command Language:
   type: programming
   aliases:
@@ -1886,7 +1948,9 @@ Dune:
   type: programming
   ace_mode: lisp
   filenames:
+  - dune
   - dune-project
+  - dune-workspace
   tm_scope: source.dune
   color: "#89421e"
   language_id: 754574151
@@ -2949,6 +3013,14 @@ Golo:
   tm_scope: source.golo
   ace_mode: text
   language_id: 133
+Goose:
+  type: programming
+  color: "#40E0D0"
+  extensions:
+  - ".goose"
+  tm_scope: source.goose
+  ace_mode: text
+  language_id: 897293049
 Gosu:
   type: programming
   color: "#82937f"
@@ -3448,6 +3520,7 @@ INI:
   - ".coveragerc"
   - ".flake8"
   - ".gitreview"
+  - ".perlcriticrc"
   - ".pylintrc"
   - HOSTS
   - buildozer.spec
@@ -3572,6 +3645,16 @@ Imba:
   ace_mode: text
   tm_scope: source.imba
   language_id: 1057618448
+Indent Profile:
+  type: data
+  color: "#54463a"
+  aliases:
+  - indent
+  filenames:
+  - ".indent.pro"
+  tm_scope: source.indent-profile
+  ace_mode: text
+  language_id: 1064163815
 Inform 7:
   type: programming
   wrap: true
@@ -4156,6 +4239,14 @@ KakouneScript:
   - kakrc
   ace_mode: text
   language_id: 603336474
+KerML:
+  type: programming
+  color: "#5C6BC0"
+  extensions:
+  - ".kerml"
+  tm_scope: source.kerml
+  ace_mode: text
+  language_id: 435722551
 KerboScript:
   type: programming
   ace_mode: text
@@ -4373,6 +4464,7 @@ Latte:
   language_id: 196
 Lean:
   type: programming
+  color: "#3d6ac9"
   extensions:
   - ".lean"
   - ".hlean"
@@ -5763,6 +5855,7 @@ Option List:
   filenames:
   - ".ackrc"
   - ".ert-runner"
+  - ".perltidyrc"
   - ".rspec"
   - ".yardopts"
   - ackrc
@@ -8015,6 +8108,17 @@ Swift:
   codemirror_mode: swift
   codemirror_mime_type: text/x-swift
   language_id: 362
+SysML:
+  type: programming
+  color: "#3F51B5"
+  aliases:
+  - sysmlv2
+  - sysml2
+  extensions:
+  - ".sysml"
+  tm_scope: source.sysml
+  ace_mode: text
+  language_id: 627066216
 SystemVerilog:
   type: programming
   color: "#DAE1C2"
@@ -9631,7 +9735,7 @@ mcfunction:
 mdsvex:
   type: markup
   color: "#5f9ea0"
-  tm_scope: none
+  tm_scope: text.html.pfm
   ace_mode: markdown
   codemirror_mode: gfm
   codemirror_mime_type: text/x-gfm
