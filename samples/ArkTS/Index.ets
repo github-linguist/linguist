@@ -11,7 +11,7 @@ struct Index {
     this.updateTime()
     this.checkNetworkStatus()
     this.getSystemInfo()
-    
+
     setInterval(() => {
       this.updateTime()
     }, 1000)
@@ -21,10 +21,10 @@ struct Index {
     Column() {
       // 顶部状态栏
       this.buildStatusBar()
-      
+
       // 主要内容区域
       this.buildMainContent()
-      
+
       // 底部操作区域
       this.buildActionArea()
     }
@@ -41,15 +41,15 @@ struct Index {
         .fontSize(18)
         .fontWeight(FontWeight.Bold)
         .fontColor('#333333')
-      
+
       Blank()
-      
+
       Row() {
         Image("icon.png")
           .width(16)
           .height(16)
           .fillColor(this.isConnected ? '#00C851' : '#FF4444')
-        
+
         Text(this.isConnected ? 'Connected' : 'Disconnected')
           .fontSize(12)
           .fontColor(this.isConnected ? '#00C851' : '#FF4444')
@@ -69,12 +69,12 @@ struct Index {
         .fontWeight(FontWeight.Bold)
         .fontColor('#007AFF')
         .margin({ bottom: 24 })
-      
+
       // 系统信息卡片
       if (this.systemInfo) {
         this.buildSystemInfoCard()
       }
-      
+
       // 功能按钮区域
       this.buildFeatureButtons()
     }
@@ -90,12 +90,12 @@ struct Index {
         .fontSize(16)
         .fontWeight(FontWeight.Medium)
         .margin({ bottom: 12 })
-      
+
       Row() {
         Text('Device model:')
           .fontSize(14)
           .fontColor('#666666')
-        
+
         Text(this.systemInfo?.deviceModel || 'Unknown')
           .fontSize(14)
           .fontColor('#333333')
@@ -104,12 +104,12 @@ struct Index {
       .width('100%')
       .justifyContent(FlexAlign.SpaceBetween)
       .margin({ bottom: 8 })
-      
+
       Row() {
         Text('System version:')
           .fontSize(14)
           .fontColor('#666666')
-        
+
         Text(this.systemInfo?.osVersion || 'Unknown')
           .fontSize(14)
           .fontColor('#333333')
@@ -137,7 +137,7 @@ struct Index {
         .borderRadius(8)
         .layoutWeight(1)
         .margin({ right: 8 })
-      
+
       Button('Settings')
         .onClick(() => {
           hilog.info(0x0000, 'testTag', 'Navigate to settings...')
