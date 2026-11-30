@@ -715,6 +715,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_lsf_by_heuristics
+    assert_heuristics({
+      "Lumerical Script" => all_fixtures("Lumerical Script", "*.lsf"),
+      "lsFusion" => all_fixtures("lsFusion", "*.lsf")
+    })
+  end
+
   def test_lsp_by_heuristics
     assert_heuristics({
       "Common Lisp" => all_fixtures("Common Lisp", "*.lisp") + all_fixtures("Common Lisp", "*.lsp"),
