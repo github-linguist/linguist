@@ -296,6 +296,7 @@ class TestHeuristics < Minitest::Test
   def test_bas_by_heuristics
     assert_heuristics({
       "B4X" => all_fixtures("B4X", "*.bas"),
+      "BBC BASIC" => all_fixtures("BBC BASIC", "*.bas"),
       "FreeBASIC" => all_fixtures("FreeBASIC", "*.bas"),
       "BASIC" => all_fixtures("BASIC", "*.bas"),
       "VBA" => all_fixtures("VBA", "*.bas"),
@@ -441,6 +442,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_ec_by_heuristics
+    assert_heuristics({
+      "EasyCrypt" => all_fixtures("EasyCrypt", "*.ec"),
+      "eC" => all_fixtures("eC", "*.ec")
+    })
+  end
+
   def test_ecl_by_heuristics
     assert_heuristics({
       "ECL" => all_fixtures("ECL", "*.ecl"),
@@ -499,6 +507,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_frag_by_heuristics
+    assert_heuristics({
+      "GLSL" => all_fixtures("GLSL", "*.frag"),
+      nil => all_fixtures("JavaScript", "*.frag")
+    })
+  end
+
   def test_frm_by_heuristics
     assert_heuristics({
       "VBA" => all_fixtures("VBA", "*.frm"),
@@ -520,6 +535,13 @@ class TestHeuristics < Minitest::Test
       "Fluent" => all_fixtures("Fluent", "*.ftl"),
       "FreeMarker" => all_fixtures("FreeMarker", "*.ftl")
     }, alt_name="main.ftl")
+  end
+
+  def test_fx_by_heuristics
+    assert_heuristics({
+      "HLSL" => all_fixtures("HLSL", "*.fx"),
+      "FLUX" => all_fixtures("FLUX", "*.fx")
+    })
   end
 
   def test_g_by_heuristics
@@ -889,6 +911,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_pkg_by_heuristics
+    assert_heuristics({
+      "DataFlex" => all_fixtures("DataFlex") + Dir.glob("#{fixtures_path}/Generic/pkg/DataFlex/*.pkg"),
+      nil => Dir.glob("#{fixtures_path}/Generic/pkg/nil/*.pkg")
+    })
+  end
+
   def test_pkl_by_heuristics
     assert_heuristics({
       "Pkl" => all_fixtures("Pkl", "*.pkl"),
@@ -1068,6 +1097,7 @@ class TestHeuristics < Minitest::Test
 
   def test_s_by_heuristics
     assert_heuristics({
+      "ARM Assembly" => all_fixtures("ARM Assembly", "*.s"),
       "Motorola 68K Assembly" => all_fixtures("Motorola 68K Assembly", "*.s"),
       "Assembly" => all_fixtures("Assembly", "*.s"),
       "Unix Assembly" => all_fixtures("Unix Assembly", "*.s")
@@ -1117,10 +1147,27 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_shader_by_heuristics
+    ambiguous = ["#{samples_path}/GLSL/islandScene.shader"]
+    assert_heuristics({
+      "GLSL" => all_fixtures("GLSL", "*.shader") - ambiguous,
+      "ShaderLab" => all_fixtures("ShaderLab", "*.shader"),
+      nil => ambiguous + all_fixtures("Text")
+    }, "test.shader")
+  end
+
   def test_sip_by_heuristics
     assert_heuristics({
       "Quartus Simulation IP" => all_fixtures("Quartus Simulation IP", "*.sip"),
       "SIP" => all_fixtures("SIP", "*.sip")
+    })
+  end
+
+  def test_sk_by_heuristics
+    assert_heuristics({
+      "Skip" => Dir.glob("#{fixtures_path}/Generic/sk/Skip/*"),
+      "Skript" => Dir.glob("#{fixtures_path}/Generic/sk/Skript/*"),
+      nil => Dir.glob("#{fixtures_path}/Generic/sk/nil/*")
     })
   end
 
@@ -1135,6 +1182,14 @@ class TestHeuristics < Minitest::Test
       "Gerber Image" => Dir.glob("#{fixtures_path}/Generic/sol/Gerber Image/*"),
       "Solidity" => Dir.glob("#{fixtures_path}/Generic/sol/Solidity/*"),
       nil => Dir.glob("#{fixtures_path}/Generic/sol/nil/*")
+    })
+  end
+
+  def test_spec_by_heuristics
+    ambiguous = all_fixtures("Python", "*.spec") + all_fixtures("Ruby", "*.spec")
+    assert_heuristics({
+      "RPM Spec" => all_fixtures("RPM Spec", "*.spec"),
+      nil => ambiguous
     })
   end
 
@@ -1298,7 +1353,6 @@ class TestHeuristics < Minitest::Test
     assert_heuristics({
       "Adblock Filter List" => all_fixtures("Adblock Filter List", "*.txt"),
       "Hosts File" => all_fixtures("Hosts File", "*.txt"),
-      "Vim Help File" => all_fixtures("Vim Help File", "*.txt"),
       "Text" => all_fixtures("Text", "*.txt")
     })
   end
@@ -1343,6 +1397,13 @@ class TestHeuristics < Minitest::Test
     assert_heuristics({
       "TSV" => all_fixtures("TSV", "*.vcf"),
       "vCard" => all_fixtures("vCard", "*.vcf")
+    })
+  end
+
+  def test_vim_by_heuristics
+    assert_heuristics({
+      "Vim9 Script" => all_fixtures("Vim9 Script", "*.vim"),
+      "Vim script" => all_fixtures("Vim script", "*.vim")
     })
   end
 
