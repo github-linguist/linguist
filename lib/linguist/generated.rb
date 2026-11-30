@@ -96,6 +96,7 @@ module Linguist
       secrets_baseline? ||
       julia_manifest? ||
       generated_net_code? ||
+      generated_moonbit_interface? ||
       generated_go? ||
       generated_protocol_buffer_from_go? ||
       generated_protocol_buffer? ||
@@ -128,6 +129,11 @@ module Linguist
       generated_sorbet_rbi? ||
       generated_mysql_view_definition_format? ||
       generated_sqlx_query?
+    end
+
+    # MoonBit writes each package's public interface to this filename.
+    def generated_moonbit_interface?
+      File.basename(name) == "pkg.generated.mbti"
     end
 
     # Internal: Is the blob an Xcode file?
