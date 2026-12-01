@@ -1422,6 +1422,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_wlt_by_heuristics
+    assert_heuristics({
+      "Unity3D Asset" => all_fixtures("Unity3D Asset", "*.wlt"),
+      "Wolfram Language" => all_fixtures("Wolfram Language", "*.wlt")
+    })
+  end
+
   def test_x_by_heuristics
     # Logos not fully covered
     assert_heuristics({

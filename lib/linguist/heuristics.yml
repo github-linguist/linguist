@@ -1189,6 +1189,11 @@ disambiguations:
     pattern: '&ANALYZE-SUSPEND _UIB-CODE-BLOCK _CUSTOM _DEFINITIONS'
   - language: CWeb
     pattern: '^@(<|\w+\.)'
+- extensions: ['.wlt']
+  rules:
+  - language: Unity3D Asset
+    pattern: '^%TAG !u! tag:unity3d\.com,'
+  - language: Wolfram Language
 - extensions: ['.x']
   rules:
   - language: DirectX 3D File

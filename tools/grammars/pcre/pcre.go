@@ -9,12 +9,17 @@ import "C"
 import (
 	"fmt"
 	"strings"
+	"unicode/utf8"
 	"unsafe"
 )
 
 func RegexPP(re string) string {
 	if len(re) > 32 {
-		re = fmt.Sprintf("\"`%s`...\"", re[:32])
+		end := 32
+		for !utf8.RuneStart(re[end]) {
+			end--
+		}
+		re = fmt.Sprintf("\"`%s`...\"", re[:end])
 	} else {
 		re = fmt.Sprintf("\"`%s`\"", re)
 	}
