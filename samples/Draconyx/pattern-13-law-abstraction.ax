@@ -1,0 +1,49 @@
+module main
+
+// A concept can state laws: equations its operations must satisfy. The
+// toolchain generates inputs, tests them (`drx test`), and a type that breaks
+// a law is reported.
+concept Combine:
+    combine(left: T, right: T) -> T
+    identity() -> T
+
+    law associative(a: T, b: T, c: T): combine(left = combine(
+                                                        left = clone(a),
+                                                        right = clone(b)),
+                                               right = clone(c))
+        == combine(left = clone(a),
+                   right = combine(left = clone(b), right = clone(c)))
+
+// Integers under addition keep the law.
+struct Total:
+    n: Int
+
+combine(left: Total, right: Total) -> Total:
+    Total(n = left.n + right.n)
+
+identity() -> Total:
+    Total(n = 0)
+
+// Subtraction is not associative: this type breaks the law.
+struct Gap:
+    n: Int
+
+combine(left: Gap, right: Gap) -> Gap:
+    Gap(n = left.n - right.n)
+
+identity() -> Gap:
+    Gap(n = 0)
+
+combine_all(xs: List<T>) -> T:
+    acc: T = identity()
+
+    for x in xs:
+        acc = combine(left = acc, right = clone(x))
+
+    acc
+
+main(take system: System) -> Result<None>:
+    provide Console = system.console
+    totals = [Total(n = 1), Total(n = 2), Total(n = 3)]
+    Console.print("{combine_all(xs = totals)}")
+    Ok()

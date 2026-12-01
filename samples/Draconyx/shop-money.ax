@@ -1,0 +1,58 @@
+module money
+
+use std.test.Rng
+
+""" /export """
+struct Money:
+    cents: Int             // minor units: laws hold under exact ==
+
+compare(self: Money, other: Money) -> Ordering: derived
+generate(borrow generator: Rng, size: { count: Int | count >= 0 }) -> Money: derived
+shrink(borrow self: Money) -> List<Money>: derived
+
+add(take left: Money, take right: Money) -> Money:
+    Money(cents = left.cents + right.cents)
+
+zero() -> Money:                    // Monoid's zero
+    Money(cents = 0)
+
+// The two reductions below, as ordinary defs. Monoid's add consumes
+// both operands (Section: Operators), so each one consumes the list it
+// folds and hands every element over with `take`; no Clone bound
+// is needed anywhere.
+sequential_left_fold(take values: List<T>) -> T:
+    total: T = zero()
+
+    for value in take values:       // consuming traversal: each value is owned
+        total = add(left = take total, right = take value)
+
+    total
+
+// A balanced pairwise tree: every round adds adjacent pairs, and a round's
+// pairs are independent -- the parallelism associativity licenses and a
+// left fold cannot offer. An unpaired tail rides up as add(zero(), value),
+// which the identity law makes value itself.
+parallel_tree_reduce(take values: List<T>) -> T:
+    if len(values) <= 1:
+        return sequential_left_fold(take values)
+
+    above: List<T> = with_capacity((len(values) + 1) / 2)
+    iterator = iter(take values)
+
+    loop:
+        match next(borrow iterator):
+            None        -> return parallel_tree_reduce(take above)
+            Some(first) ->
+                match next(borrow iterator):
+                    Some(second) -> push(list = borrow above,
+                                         item = add(left  = take first,
+                                                    right = take second))
+                    None         -> push(list = borrow above,
+                                         item = add(left  = zero(),
+                                                    right = take first))
+
+// Every Monoid keeps associativity -- laws decide membership -- so the
+// bound alone licenses the parallel tree.
+""" /export """
+order_total(take prices: List<T>) -> T:
+    parallel_tree_reduce(take prices)

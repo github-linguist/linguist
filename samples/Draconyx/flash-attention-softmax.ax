@@ -1,0 +1,333 @@
+module softmax
+
+use std.math.abs
+use std.math.exp
+use std.math.ln
+use std.math.max_num
+use std.math.is_finite
+use std.math.approx_eq as float_approx_eq
+use std.math.infinity
+use std.collections.List
+use std.test.Rng
+use std.test.next_float
+use std.test.next_below
+
+// ---- the online-softmax merge, over the FULL per-column state
+//      (running_max, denominator, output): the law the flash schedule's
+//      @reorder gate names. Stated per output column; the kernel's row
+//      state is 64 independent instances of it. The operation is not
+//      called merge: std.dist's Mergeable would claim it by its name, and
+//      an online-softmax merge is neither idempotent (combining a state
+//      with itself doubles its mass) nor exactly associative in binary64.
+""" /export """
+concept SoftmaxMerge:
+    combine(self: T, other: T) -> T
+    finite(self: T) -> Bool
+    law associative checked under ~= tolerance 1e-5: finite(self = left)
+        and finite(self = middle)
+        and finite(self = right)
+        ==> combine(self = combine(self = left, other = middle), other = right)
+        ~= combine(self = left, other = combine(self = middle, other = right))
+
+// Plain struct; its generator draws bounded finite fields, so every
+// sample meets the law's antecedent.
+""" /export """
+struct SoftmaxState:
+    running_max: Float  // running max
+    denominator: Float  // running denominator
+    output: Float  // running unnormalized output, one column
+
+// A finite Float in [-bound, bound).
+bounded(borrow generator: Rng, bound: Float) -> Float:
+    (next_float(borrow generator) - 0.5) * 2.0 * bound
+
+generate(borrow generator: Rng, size: { count: Int where count >= 0 })
+        -> SoftmaxState:
+    running_max = bounded(borrow generator, bound = 100.0)
+    denominator = bounded(borrow generator, bound = 500.0) + 500.0
+    output = bounded(borrow generator, bound = 1000.0)
+    SoftmaxState(running_max, denominator, output)
+
+// Each field set to zero, then every field halved while one is large.
+shrink(borrow self: SoftmaxState) -> List<SoftmaxState>:
+    out: List<SoftmaxState> = empty()
+
+    if self.running_max != 0.0:
+        push(list = borrow out,
+             item = SoftmaxState(running_max = 0.0,
+                                 denominator = self.denominator,
+                                 output = self.output))
+
+    if self.denominator != 0.0:
+        push(list = borrow out,
+             item = SoftmaxState(running_max = self.running_max,
+                                 denominator = 0.0, output = self.output))
+
+    if self.output != 0.0:
+        push(list = borrow out,
+             item = SoftmaxState(running_max = self.running_max,
+                                 denominator = self.denominator, output = 0.0))
+
+    if abs(self.running_max) > 1.0
+            or abs(self.denominator) > 1.0
+            or abs(self.output) > 1.0:
+        push(list = borrow out,
+             item = SoftmaxState(running_max = self.running_max / 2.0,
+                                 denominator = self.denominator / 2.0,
+                                 output = self.output / 2.0))
+
+    out
+
+""" /export """
+combine(self: SoftmaxState, other: SoftmaxState) -> SoftmaxState:
+    new_max = max_num(left = self.running_max, right = other.running_max)
+    self_factor = exp(self.running_max - new_max)
+    other_factor = exp(other.running_max - new_max)
+    SoftmaxState(running_max = new_max,
+                 denominator = self.denominator * self_factor
+        + other.denominator * other_factor,
+                 output = self.output * self_factor
+        + other.output * other_factor)
+example combine(self = SoftmaxState(running_max = 0.0, denominator = 1.0,
+                                    output = 2.0),
+                other = SoftmaxState(running_max = 0.0, denominator = 1.0,
+                                     output = 4.0))
+    == SoftmaxState(running_max = 0.0, denominator = 2.0, output = 6.0)
+
+""" /export """
+finite(self: SoftmaxState) -> Bool:
+    is_finite(self.running_max)
+        and is_finite(self.denominator)
+        and is_finite(self.output)
+
+approx_eq(self: SoftmaxState, other: SoftmaxState) -> Bool:
+    float_approx_eq(left = self.running_max, right = other.running_max)
+        and float_approx_eq(left = self.denominator, right = other.denominator)
+        and float_approx_eq(left = self.output, right = other.output)
+
+default_tolerance(self: SoftmaxState) -> Float:
+    1.0e-5
+
+""" /export """
+single(score: Float, value: Float) -> SoftmaxState:
+    SoftmaxState(running_max = score, denominator = 1.0, output = value)
+
+""" /export """
+finalize(state: SoftmaxState) -> Float:
+    state.output / state.denominator
+
+example finalize(state = SoftmaxState(running_max = 0.0, denominator = 2.0,
+                                      output = 6.0)) == 3.0
+
+// ---- the homomorphism the @fuse gate needs: the streamed fold,
+//      finalized, equals two-pass softmax . V -- over lists, where every
+//      subject is implemented today
+""" /export """
+struct Kv:
+    score: Float  // a score
+    value: Float  // the value it weights (one column)
+
+// A non-empty row of finite pairs: the domain the fold law is stated
+// over, which its generator guarantees.
+""" /export """
+struct ScoredRow:
+    scored_values: List<Kv>  // at least one pair
+
+generate(borrow generator: Rng, size: { count: Int where count >= 0 })
+        -> ScoredRow:
+    scored_values: List<Kv> = empty()
+    count = 1 + next_below(borrow generator, bound = 16)
+    index = 0
+
+    while index < count:
+        score = bounded(borrow generator, bound = 100.0)
+        value = bounded(borrow generator, bound = 1000.0)
+        push(list = borrow scored_values, item = Kv(score, value))
+        index++
+
+    ScoredRow(take scored_values)
+
+// The row without its last pair, while it has two or more.
+shrink(borrow self: ScoredRow) -> List<ScoredRow>:
+    out: List<ScoredRow> = empty()
+    count = len(list = self.scored_values)
+
+    if count > 1:
+        shorter: List<Kv> = empty()
+        index = 0
+
+        while index < count - 1:
+            push(list = borrow shorter, item = self.scored_values[index])
+            index++
+
+        push(list = borrow out, item = ScoredRow(scored_values = take shorter))
+
+    out
+
+""" /export """
+streamed(scored_values: List<Kv>) -> Float:
+    state = SoftmaxState(running_max = -infinity, denominator = 0.0,
+                         output = 0.0)
+    index = 0
+
+    while index < len(list = scored_values):
+        state = combine(self = state,
+                        other = single(score = scored_values[index].score,
+                                       value = scored_values[index].value))
+        index++
+
+    finalize(state)
+
+""" /export """
+two_pass(scored_values: List<Kv>) -> Float:
+    max_score = -infinity
+    index = 0
+
+    while index < len(list = scored_values):
+        max_score = max_num(left = max_score,
+                            right = scored_values[index].score)
+        index++
+
+    denominator = 0.0
+    weighted_sum = 0.0
+    position = 0
+
+    while position < len(list = scored_values):
+        weight = exp(scored_values[position].score - max_score)
+        denominator += weight
+        weighted_sum += weight * scored_values[position].value
+        position++
+
+    weighted_sum / denominator
+
+streamed_row(row: ScoredRow) -> Float:
+    streamed(scored_values = row.scored_values)
+
+two_pass_row(row: ScoredRow) -> Float:
+    two_pass(scored_values = row.scored_values)
+
+law fold_equals_two_pass checked under ~= tolerance 1e-5: streamed_row(
+                                                        row = row)
+    ~= two_pass_row(row = row)
+
+// ---- shift invariance of a per-row softmax, over an implemented row
+//      (a list)
+""" /export """
+softmax_list(scores: List<Float>) -> List<Float>:
+    max_score = -infinity
+    index = 0
+
+    while index < len(list = scores):
+        max_score = max_num(left = max_score, right = scores[index])
+        index++
+
+    denominator = 0.0
+    position = 0
+
+    while position < len(list = scores):
+        denominator += exp(scores[position] - max_score)
+        position++
+
+    out: List<Float> = empty()
+    output_index = 0
+
+    while output_index < len(list = scores):
+        push(list = borrow out,
+             item = exp(scores[output_index] - max_score) / denominator)
+        output_index++
+
+    out
+
+""" /export """
+shift_list(scores: List<Float>, by: Float) -> List<Float>:
+    out: List<Float> = empty()
+    index = 0
+
+    while index < len(list = scores):
+        push(list = borrow out, item = scores[index] + by)
+        index++
+
+    out
+
+""" /export """
+approx_lists(left: List<Float>, right: List<Float>) -> Bool:
+    equal_so_far = len(list = left) == len(list = right)
+    index = 0
+
+    while equal_so_far and index < len(list = left):
+        equal_so_far = float_approx_eq(left = left[index], right = right[index])
+        index++
+
+    equal_so_far
+
+// A non-empty row and a shift, every magnitude at most 1e6. Rounding
+// in score + shift grows with the sum's magnitude, not with the shift's
+// ratio to the scores: at a shift near 1.3e8 one ulp is about 1.5e-8,
+// enough to erase a 4e-9 gap between two scores and move the softmax
+// past approx_eq's 1e-9. The bound keeps that error far below it.
+""" /export """
+struct ShiftRow:
+    scores: List<Float>  // at least one score
+    shift: Float  // the amount added to every score
+
+generate(borrow generator: Rng, size: { count: Int where count >= 0 })
+        -> ShiftRow:
+    scores: List<Float> = empty()
+    count = 1 + next_below(borrow generator, bound = 16)
+    index = 0
+
+    while index < count:
+        push(list = borrow scores,
+             item = bounded(borrow generator, bound = 1.0e6))
+        index++
+
+    ShiftRow(take scores, shift = bounded(borrow generator, bound = 1.0e6))
+
+// The row without its last score while it has two or more, then no shift.
+shrink(borrow self: ShiftRow) -> List<ShiftRow>:
+    out: List<ShiftRow> = empty()
+    count = len(list = self.scores)
+
+    if count > 1:
+        shorter: List<Float> = empty()
+        index = 0
+
+        while index < count - 1:
+            push(list = borrow shorter, item = self.scores[index])
+            index++
+
+        push(list = borrow out,
+             item = ShiftRow(scores = take shorter, shift = self.shift))
+
+    if self.shift != 0.0:
+        same_scores: List<Float> = empty()
+        position = 0
+
+        while position < count:
+            push(list = borrow same_scores, item = self.scores[position])
+            position++
+
+        push(list = borrow out,
+             item = ShiftRow(scores = take same_scores, shift = 0.0))
+
+    out
+
+shifted(row: ShiftRow) -> List<Float>:
+    softmax_list(scores = shift_list(scores = row.scores, by = row.shift))
+
+unshifted(row: ShiftRow) -> List<Float>:
+    softmax_list(scores = row.scores)
+
+// The row's bound, which every generated row meets.
+in_bounds(row: ShiftRow) -> Bool:
+    inside = len(list = row.scores) > 0 and abs(row.shift) <= 1.0e6
+    index = 0
+
+    while inside and index < len(list = row.scores):
+        inside = abs(row.scores[index]) <= 1.0e6
+        index++
+
+    inside
+
+law shift_invariant checked: in_bounds(row = row)
+    ==> approx_lists(left = shifted(row = row), right = unshifted(row = row))

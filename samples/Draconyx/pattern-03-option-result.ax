@@ -1,0 +1,51 @@
+module main
+
+use std.text.as_str
+use std.text.int_of_text
+
+// Absence is Option, failure is Result; neither is null or an exception.
+// `?` returns early with the Err (or None) and otherwise unwraps.
+struct ParseError:
+    text: String
+
+message_of(error: ParseError) -> String:
+    "not a number: {error.text}."
+
+chain_of_failures(error: ParseError) -> Generator<any Failure>:
+    yield error
+
+set_inner_failure(borrow error: ParseError, take inner: any Failure)
+        -> None:
+    pass
+
+to_number(text: String) -> Result<Int, ParseError>:
+    match int_of_text(text_view = as_str(text), radix = 10):
+        Some(n) -> Ok(n)
+        None    -> Err(ParseError(text = clone(text)))
+
+sum_two(a: String, b: String) -> Result<Int, ParseError>:
+    x = to_number(text = a)?
+    y = to_number(text = b)?
+    Ok(x + y)
+
+first_even(xs: List<Int>) -> Option<Int>:
+    for x in xs:
+        if x % 2 == 0:
+            return Some(x)
+
+    None
+
+main(take system: System) -> Result<None>:
+    provide Console = system.console
+    Console.print("{sum_two(a = "20", b = "22")}")
+    Console.print("{sum_two(a = "20", b = "x")}")
+    Console.print("{first_even(xs = [1, 3, 4, 5])}")
+    Console.print("{first_even(xs = [1, 3])}")
+
+    match first_even(xs = [7, 8]):
+        Some(n) -> Console.print("found {n}")
+        None    -> Console.print("none")
+
+    fallback = unwrap_or(option = first_even(xs = [1, 3]), default = 0)
+    Console.print("fallback {fallback}")
+    Ok()

@@ -177,6 +177,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **Diff:** [textmate/diff.tmbundle](https://github.com/textmate/diff.tmbundle)
 - **Dockerfile:** [asbjornenge/Docker.tmbundle](https://github.com/asbjornenge/Docker.tmbundle)
 - **Dotenv:** [Alhadis/language-etc](https://github.com/Alhadis/language-etc)
+- **Draconyx:** [draconyx-ai/draconyx-tmbundle](https://github.com/draconyx-ai/draconyx-tmbundle)
 - **Dune:** [ocamllabs/vscode-ocaml-platform](https://github.com/ocamllabs/vscode-ocaml-platform)
 - **Dylan:** [textmate/dylan.tmbundle](https://github.com/textmate/dylan.tmbundle)
 - **E-mail:** [mariozaizar/language-eml](https://github.com/mariozaizar/language-eml)

@@ -1,0 +1,44 @@
+module main
+
+// A concept names operations; a type satisfies it just by defining them
+// (no `impl` block, no declaration of intent). A function that names it
+// after `use` accepts any such type.
+concept Shape:
+    area(shape: T) -> Int
+    name(shape: T) -> String
+
+struct Square:
+    side: Int
+
+struct Rectangle:
+    width: Int
+    height: Int
+
+area(shape: Square) -> Int:
+    shape.side * shape.side
+
+name(shape: Square) -> String:
+    "square"
+
+area(shape: Rectangle) -> Int:
+    shape.width * shape.height
+
+name(shape: Rectangle) -> String:
+    "rectangle"
+
+report(shape: T) -> String:
+    "{name(shape)} with area {area(shape)}"
+
+main(take system: System) -> Result<None>:
+    provide Console = system.console
+    Console.print(report(shape = Square(side = 3)))
+    Console.print(report(shape = Rectangle(width = 2, height = 5)))
+    // Values of different types in one list: `any T` (ruling 608).
+    shapes: List<any T> = [Square(side = 2), Rectangle(width = 1, height = 7)]
+    total = 0
+
+    for shape in shapes:
+        total += area(shape)
+
+    Console.print("total area {total}")
+    Ok()

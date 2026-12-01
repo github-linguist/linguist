@@ -1,0 +1,136 @@
+module inventory
+
+use std.collections.hash.Hasher
+use std.dist.Log
+use std.dist.Stream
+
+""" /export """
+struct ProductId:              // nominal newtypes: Section on Newtypes
+    id: Int
+""" /export """
+struct CartId:
+    id: Int
+""" /export """
+struct LotId:
+    id: Int
+
+// A key of a `Map` or a `Store` must be Hashable, and conformance is
+// inferred from the defs of the declaring module: a newtype does not
+// inherit its payload's conformances, it states its own (Sheet 10,
+// ruling 160), and `derived` writes the body (Section: Automatic
+// Derivation).
+hash(self: ProductId, borrow hasher: Hasher) -> None: derived
+hash(self: CartId, borrow hasher: Hasher) -> None: derived
+
+""" /export """
+struct Reservation:
+    cart:     CartId
+    quantity: Int
+
+""" /export """
+enum InventoryCommand:
+    AddToCart(cart: CartId, quantity: Int)
+    Restock(quantity: Int, lot: LotId)
+
+""" /export """
+enum InventoryEvent:
+    ProductReservedForCart(cart: CartId, quantity: Int)
+    StockArrived(quantity: Int, lot: LotId)
+
+""" /export """
+struct Recorded:                   // the wire envelope
+    product: ProductId
+    event:   InventoryEvent
+
+// No codec is written for the wire type: Serializable is synthesized
+// field-wise, on demand, where the event log's bound asks for it
+// (Sections: Automatic Derivation, std.dist).
+
+""" /export """
+enum StockError:
+    OutOfStock(requested: Int, available: Int)
+
+message_of(self: StockError) -> String:
+    match self:
+        OutOfStock ->
+            "insufficient stock: requested {self.requested}, available {self.available}."
+
+chain_of_failures(self: StockError) -> Generator<any Failure>:
+    yield self  // StockError : Failure is inferred
+
+set_inner_failure(borrow self: StockError, take inner: any Failure) -> None:
+    pass
+
+""" /export """
+struct Submission:                 // gateway -> host, via channel + Root
+    product: ProductId
+    command: InventoryCommand
+
+""" /export """
+struct Inventory:                  // the state one product's events build
+    stock:        Int
+    reservations: Map<CartId, Reservation>
+
+decide(state: Inventory, command: InventoryCommand)
+        -> Result<List<InventoryEvent>, StockError>:
+    match command:
+        AddToCart if command.quantity > state.stock ->
+            Err(OutOfStock(requested = command.quantity, available = state.stock))
+        AddToCart ->
+            Ok([ProductReservedForCart(cart = command.cart, quantity = command.quantity)])
+        Restock ->
+            Ok([StockArrived(quantity = command.quantity, lot = command.lot)])
+
+apply(state: Inventory, event: InventoryEvent) -> Inventory:
+    match event:
+        ProductReservedForCart ->
+            updated = clone(state) with stock = state.stock - event.quantity
+            discard(insert(map   = borrow updated.reservations,
+                           key   = event.cart,
+                           value = Reservation(cart = event.cart, quantity = event.quantity)))
+            updated                    // insert's Option<previous> is dropped
+        StockArrived ->
+            clone(state) with stock = state.stock + event.quantity
+
+""" /export """
+service Events:
+    append(take entry: Recorded) -> Result<None, RemoteError>
+    subscribe() -> Result<Stream<Recorded>, RemoteError>
+
+""" /export """
+struct LogEvents:                  // the production Events binding
+    log: remote Log<Recorded>
+
+""" /export """
+log_events(take log: remote Log<Recorded>) -> LogEvents:
+    LogEvents(log = take log)
+
+append(borrow self: LogEvents, take entry: Recorded)
+    -> Result<None, RemoteError>:
+    std.dist.append(log = self.log, entry = take entry)
+
+subscribe(borrow self: LogEvents)
+    -> Result<Stream<Recorded>, RemoteError>:
+    subscribe(source = self.log)
+
+actor InventoryHost:
+    state:
+        products: Map<ProductId, Inventory>
+
+    on Submit(product: ProductId, command: InventoryCommand):
+        current = match get(map = .products, key = product):
+            Some(held) -> clone(held)  // explicit: heap-backed copy
+            None       -> Inventory(stock = 0, reservations = empty())
+        events = decide(state = current, command)?
+
+        for event in take events:
+            current = apply(state = current, event)
+            entry = Recorded(product, take event)
+            Events.append(take entry)?
+
+        discard(insert(map = borrow .products, key = take product, value = take current))
+        Ok()
+
+""" /export """
+new_inventory_host() -> InventoryHost:
+    InventoryHost(products = empty())

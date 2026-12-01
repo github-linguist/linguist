@@ -1,0 +1,37 @@
+module main
+
+// A closed set of cases with payloads. `match` must cover every case: add a
+// constructor and every non-exhaustive match stops compiling.
+enum Shape:
+    Circle(radius: Int)
+    Rect(width: Int, height: Int)
+    Triangle(base: Int, height: Int)
+    Empty
+
+area(shape: Shape) -> Int:
+    match shape:
+        Circle   -> 3 * shape.radius * shape.radius
+        Rect     -> shape.width * shape.height
+        Triangle -> shape.base * shape.height / 2
+        Empty    -> 0
+
+describe(shape: Shape) -> String:
+    match shape:
+        Circle if shape.radius > 10         -> "big circle"
+        Circle                              -> "circle"
+        Rect if shape.width == shape.height -> "square"
+        Rect                                -> "rectangle"
+        Triangle                            -> "triangle"
+        Empty                               -> "nothing"
+
+main(take system: System) -> Result<None>:
+    provide Console = system.console
+    shapes = [Circle(radius = 2), Circle(radius = 20),
+              Rect(width = 3, height = 4), Rect(width = 5, height = 5),
+              Triangle(base = 6, height = 3), Empty]
+
+    for s in shapes:
+        Console.print("{describe(shape = s)}: area {area(shape = s)}")
+
+    Console.print("{shapes[0]}")
+    Ok()

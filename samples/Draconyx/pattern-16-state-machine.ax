@@ -1,0 +1,44 @@
+module main
+
+// A job moves Idle -> Running -> Done or Failed, and Failed can retry. The
+// states and events are enums, and one total function maps (state, event)
+// to the next state: an illegal pair is a case, not an exception.
+enum State:
+    Idle
+    Running(job: String, attempt: Int)
+    Done(job: String)
+    Failed(job: String, reason: String)
+
+enum Event:
+    Start(job: String)
+    Finish
+    Fail(reason: String)
+    Retry
+
+step(take state: State, take event: Event) -> State:
+    match (take state, take event):
+        (Idle, Start(job))              -> Running(take job, attempt = 1)
+        (Running(job, _), Finish)       -> Done(take job)
+        (Running(job, _), Fail(reason)) -> Failed(take job, take reason)
+        (Failed(job, _), Retry)         -> Running(take job, attempt = 2)
+        (other, _)                      -> other
+
+label(state: State) -> String:
+    match state:
+        Idle    -> "idle"
+        Running -> "running {state.job} (attempt {state.attempt})"
+        Done    -> "done {state.job}"
+        Failed  -> "failed {state.job}: {state.reason}"
+
+main(take system: System) -> Result<None>:
+    provide Console = system.console
+    state = Idle
+    events = [Start(job = "build"), Fail(reason = "disk full"), Retry, Finish,
+              Retry]
+    Console.print(label(state))
+
+    for event in take events:
+        state = step(take state, take event)
+        Console.print(label(state))
+
+    Ok()

@@ -1,0 +1,80 @@
+module main
+
+use std.text.as_str
+use std.text.int_of_text
+
+// Each layer has its own error type; `?` converts between them through a
+// `from` def, so the call site stays one character.
+struct ParseError:
+    text: String
+
+struct PortRangeError:
+    value: Int
+
+enum ConfigError:
+    BadNumber(text: String)
+    OutOfRange(value: Int)
+
+message_of(error: ParseError) -> String:
+    "not a number: {error.text}."
+
+chain_of_failures(error: ParseError) -> Generator<any Failure>:
+    yield error
+
+set_inner_failure(borrow error: ParseError, take inner: any Failure)
+        -> None:
+    pass
+
+message_of(error: PortRangeError) -> String:
+    "out of range: {error.value}."
+
+chain_of_failures(error: PortRangeError) -> Generator<any Failure>:
+    yield error
+
+set_inner_failure(borrow error: PortRangeError, take inner: any Failure)
+        -> None:
+    pass
+
+message_of(error: ConfigError) -> String:
+    match error:
+        BadNumber   -> "bad number {error.text}."
+        OutOfRange -> "{error.value} is not a valid port."
+
+chain_of_failures(error: ConfigError) -> Generator<any Failure>:
+    yield error
+
+set_inner_failure(borrow error: ConfigError, take inner: any Failure)
+        -> None:
+    pass
+
+from(value: ParseError) -> ConfigError:
+    BadNumber(text = clone(value.text))
+
+from(value: PortRangeError) -> ConfigError:
+    OutOfRange(value = value.value)
+
+parse(text: String) -> Result<Int, ParseError>:
+    match int_of_text(text_view = as_str(text), radix = 10):
+        Some(n) -> Ok(n)
+        None    -> Err(ParseError(text = clone(text)))
+
+check_port(n: Int) -> Result<Int, PortRangeError>:
+    if n >= 1 and n <= 65535:
+        Ok(n)
+    else:
+        Err(PortRangeError(value = n))
+
+port(text: String) -> Result<Int, ConfigError>:
+    n = parse(text)?
+    p = check_port(n)?
+    Ok(p)
+
+main(take system: System) -> Result<None>:
+    provide Console = system.console
+
+    for text in ["8080", "http", "70000"]:
+        match port(text):
+            Ok(p)  -> Console.print("{text}: port {p}")
+            Err(e) -> Console.print("{text}: {message_of(e)}")
+
+    Ok()

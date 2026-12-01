@@ -1,0 +1,38 @@
+module main
+
+use std.task.Receiver
+use std.task.Sender
+use std.task.channel
+use std.task.join
+use std.task.recv
+use std.task.send
+use std.task.spawn
+
+// The sender is moved into `produce` (`take`), so when it returns the channel
+// is closed and the receiver sees the end instead of waiting forever.
+produce(take out: Sender<Int>, count: Int) -> Result<None>:
+    for i in 1..=count:
+        send(sender = borrow out, value = i * i)?
+
+    Ok()
+
+// The receiver is moved into a task, which drains it and answers the total.
+consume(take receiver: Receiver<Int>) -> Result<Int>:
+    total = 0
+
+    loop:
+        match recv(borrow receiver):
+            Ok(n)  -> total = total + n
+            Err(_) -> return Ok(total)
+
+main(take system: System) -> Result<None>:
+    provide Console = system.console
+    ends: (Sender<Int>, Receiver<Int>) = channel()
+    (sender, receiver) = take ends
+    produce(out = take sender, count = 5)?
+    Console.print("sent 5 values")
+    // A task handle may not be bound to a local today (AX0310), so the task is
+    // spawned and joined in one expression.
+    total = join(spawn(() -> consume(take receiver)))?
+    Console.print("total {total}")
+    Ok()

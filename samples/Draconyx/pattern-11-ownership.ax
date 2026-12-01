@@ -1,0 +1,41 @@
+module main
+
+use std.collections.push
+
+// Three ways to pass a value, written at the call site as well as in the
+// signature:
+//   (nothing)  read-only borrow: the callee looks, the caller keeps it
+//   borrow     mutable borrow:   the callee changes it, the caller keeps it
+//   take       move:             the callee owns it, the caller loses it
+struct Account:
+    owner: String
+    balance: Int
+
+describe(account: Account) -> String:
+    "{account.owner} has {account.balance}"
+
+deposit(borrow account: Account, amount: Int) -> None:
+    account.balance = account.balance + amount
+
+close(take account: Account) -> Int:
+    account.balance
+
+main(take system: System) -> Result<None>:
+    provide Console = system.console
+    account = Account(owner = "ada", balance = 100)
+    Console.print(describe(account))  // borrowed, still ours
+    deposit(borrow account, amount = 50)  // changed in place
+    Console.print(describe(account))
+
+    copy = clone(account)  // a copy is written down
+    deposit(account = borrow copy, amount = 1)
+    Console.print("{describe(account)} / {describe(account = copy)}")
+
+    ledger: List<Account> = []
+    push(list = borrow ledger, item = take copy)  // moved into the list
+    Console.print("ledger holds {len(list = ledger)}")
+
+    paid = close(take account)  // moved into `close`
+    Console.print("closed with {paid}")
+    // describe(account = account)   // error: use of moved value `account`.
+    Ok()
