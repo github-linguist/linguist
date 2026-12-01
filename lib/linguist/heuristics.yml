@@ -219,14 +219,13 @@ disambiguations:
 - extensions: ['.clp']
   rules:
   - language: CLIPS
-    pattern: '^\s*\((?:deffacts|deffunction|defglobal|defmodule|defrule|deftemplate)\b'
+    pattern: '^\s*\(def(?:class|facts|function|generic|global|instances|message-handler|method|module|rule|template)\b'
   - language: CLLE
     pattern:
     - '(?i)^\d*\s*(?:[a-z][a-z0-9_]*:\s*)?PGM\b'
     - '(?i)\bENDPGM\b'
     - '(?i)\bDCL\s+(?:VAR\()?&'
     - '(?i)\b(?:CHGVAR|MONMSG)\b'
-  - language: CLIPS
 - extensions: ['.cls']
   rules:
   - language: Visual Basic 6.0
