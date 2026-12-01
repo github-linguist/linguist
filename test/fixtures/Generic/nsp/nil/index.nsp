@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title><%=data.title;%></title>
+    <meta charset="UTF-8">
+    <meta name="description" content="<%=data.description;%>">
+    <meta name="Keywords" content="<%=data.keywords;%>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-status-bar-style" content="white">
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#52AABE">
+    <link rel="apple-touch-icon-precomposed" sizes="144x144" href="<%=request.getHttpPath();%>src/site/style/images/144.png">
+    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="<%=request.getHttpPath();%>src/site/style/images/114.png">
+    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="<%=request.getHttpPath();%>src/site/style/images/72.png">
+    <link rel="apple-touch-icon-precomposed" sizes="57x57" href="<%=request.getHttpPath();%>src/site/style/images/57.png">
+    <link rel="shortcut icon" href="<%=request.getHttpPath();%>src/site/style/images/144.png">
+    <script src="<%=request.getHttpPath();%>node_modules/topolr/topolr.js" type="text/javascript"></script>
+    <script>
+        App({
+    "sitePath": "<%=request.getHttpPath();%>",
+    "basePath": "app/dist/",
+    "title": "doc",
+    "description": "doc",
+    "boot": "option.root.blog",
+    "map": {
+        "d": true,
+        "m": {
+            "p": {
+                "util.file": "07144b2f98",
+                "util.images": "f30b43085a",
+                "util.router": "3c3afc23f8",
+                "util.uikit": "1bd99ab1fb",
+                "config": "3d81191e06",
+                "option.about": "fddf05aa4e",
+                "option.admin": "bc4aeac810",
+                "option.article": "2950ba14c9",
+                "option.detail": "c0e70fc7e9",
+                "option.editarticle": "ee3c34ad78",
+                "option.index": "0ce5a3e754",
+                "option.login": "8643c9b545",
+                "option.nofind": "1949b7a7b5",
+                "option.root": "8e23894178",
+                "option.userinfo": "8739016019",
+                "site.admin": "1d013bc5cb",
+                "site.editor": "e8201fd2e5",
+                "site.service.admin": "37cae0d318",
+                "site.service.apiconfig": "73d95ed2f2",
+                "site.service.base": "cd2f3d1589",
+                "site.service.site": "fa61306c15",
+                "site.setting": "95858ce77c",
+                "site.site": "fb71c9bc9e"
+            },
+            "c": {
+                "util.style.images": "80c5adaef4",
+                "util.style.uikit": "f2024b2adc",
+                "site.style.grid": "6a901b07b8",
+                "site.style.main": "8e5249a615",
+                "site.style.style": "a471e34377"
+            },
+            "t": {
+                "util.template.imagestemp": "7a615cee41",
+                "site.template.admintemp": "e448f711f2",
+                "site.template.sitetemp": "9bdddb40b9"
+            },
+            "j": {
+                "lib.ace.ace": "3fe59e8cb2"
+            }
+        },
+        "c": {
+            "option-root-c1": {
+                "p": [
+                    "option.root",
+                    "site.site",
+                    "site.setting",
+                    "util.router",
+                    "config",
+                    "site.service.site",
+                    "site.service.apiconfig",
+                    "site.service.base",
+                    "site.editor",
+                    "util.uikit"
+                ],
+                "c": [
+                    "util.style.uikit",
+                    "site.style.grid",
+                    "site.style.main",
+                    "site.style.style"
+                ],
+                "t": [
+                    "site.template.sitetemp"
+                ]
+            },
+            "option-admin-c2": {
+                "p": [
+                    "option.admin",
+                    "site.admin",
+                    "site.service.admin",
+                    "util.images",
+                    "util.file"
+                ],
+                "c": [
+                    "util.style.images"
+                ],
+                "t": [
+                    "util.template.imagestemp",
+                    "site.template.admintemp"
+                ]
+            },
+            "option-article-c2": {
+                "p": [
+                    "option.article",
+                    "site.admin",
+                    "site.service.admin",
+                    "util.images",
+                    "util.file"
+                ],
+                "c": [
+                    "util.style.images"
+                ],
+                "t": [
+                    "util.template.imagestemp",
+                    "site.template.admintemp"
+                ]
+            },
+            "option-editarticle-c2": {
+                "p": [
+                    "option.editarticle",
+                    "site.admin",
+                    "site.service.admin",
+                    "util.images",
+                    "util.file"
+                ],
+                "c": [
+                    "util.style.images"
+                ],
+                "t": [
+                    "util.template.imagestemp",
+                    "site.template.admintemp"
+                ]
+            },
+            "option-login-c2": {
+                "p": [
+                    "option.login",
+                    "site.admin",
+                    "site.service.admin",
+                    "util.images",
+                    "util.file"
+                ],
+                "c": [
+                    "util.style.images"
+                ],
+                "t": [
+                    "util.template.imagestemp",
+                    "site.template.admintemp"
+                ]
+            },
+            "option-userinfo-c2": {
+                "p": [
+                    "option.userinfo",
+                    "site.admin",
+                    "site.service.admin",
+                    "util.images",
+                    "util.file"
+                ],
+                "c": [
+                    "util.style.images"
+                ],
+                "t": [
+                    "util.template.imagestemp",
+                    "site.template.admintemp"
+                ]
+            }
+        },
+        "id": "34ed0883bdc20b45549c73961acde002"
+    }
+}).boot();
+    </script>
+</head>
+<body><%=data.body;%></body>
+</html>

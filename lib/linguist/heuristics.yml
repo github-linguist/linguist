@@ -734,6 +734,15 @@ disambiguations:
   - language: Roff
     pattern: '^\.'
   - language: Noir
+- extensions: ['.nsc', '.nsl', '.nsp']
+  rules:
+  # NaturalONE source header, or a data definition with optional line numbers.
+  - language: Natural
+    pattern: '^(?:\*|/\*) >Natural Source Header \d+'
+  - language: Natural
+    and:
+    - pattern: '(?i)^(?:\d\d\d\d)?[ \t]*DEFINE[ \t]+DATA\b'
+    - pattern: '(?i)^(?:\d\d\d\d)?[ \t]*END-DEFINE\b'
 - extensions: ['.nu']
   rules:
   - language: Nushell

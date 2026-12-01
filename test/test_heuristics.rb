@@ -883,6 +883,27 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_nsc_by_heuristics
+    assert_heuristics({
+      "Natural" => all_fixtures("Natural", "*.NSC"),
+      nil => Dir.glob("#{fixtures_path}/Generic/nsc/nil/*")
+    })
+  end
+
+  def test_nsl_by_heuristics
+    assert_heuristics({
+      "Natural" => all_fixtures("Natural", "*.NSL"),
+      nil => Dir.glob("#{fixtures_path}/Generic/nsl/nil/*")
+    })
+  end
+
+  def test_nsp_by_heuristics
+    assert_heuristics({
+      "Natural" => all_fixtures("Natural", "*.NSP"),
+      nil => Dir.glob("#{fixtures_path}/Generic/nsp/nil/*")
+    })
+  end
+
   def test_nu_by_heuristics
     assert_heuristics({
       "Nushell" => all_fixtures("Nushell", "*.nu"),
