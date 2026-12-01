@@ -1,0 +1,31 @@
+set automatic_html_opening False --no_save
+set notification_center False --no_save
+set zerowidth_tchannel False --no_save
+set nb_core 40 --no_save
+set nb_core_pythia8 40 --no_save
+set nb_core_delphes 40 --no_save
+import model loop_sm
+define p = g u c d s b u~ c~ d~ s~ b~
+define j = g u c d s b u~ c~ d~ s~ b~
+define l+ = e+ mu+ ta+
+define l- = e- mu- ta-
+define vl = ve vm vt
+define vl~ = ve~ vm~ vt~
+generate g g > h j j [noborn=QCD]
+output Higgs/ggHjj/LO/ggHjj -f
+launch Higgs/ggHjj/LO/ggHjj
+shower = Pythia8
+detector = Delphes
+analysis = OFF
+madspin = OFF
+reweight = OFF
+done
+set lhc 13.6
+./Cards/Pythia8/pythia8_card_TuneA14.dat
+./Cards/Delphes/delphes_card_ATLAS_FatJetPTMin50.tcl
+set pdlabel lhapdf
+set lhaid 331900
+set use_syst False
+set iseed 0
+set nevents 10_000
+done
