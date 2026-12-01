@@ -1,0 +1,21 @@
+// Fasta — DNA sequence generation benchmark
+// Exercises: frgn output in hot loop, convergent loop.
+
+
+let count: Int = 0;
+let N: Int = get_env_int!("BOUND");
+let seed: Int = 42;
+const IM: Int = 139968;
+const IA: Int = 3877;
+const IC: Int = 29573;
+
+// ── Transaction ──────────────────────────────────────────────────────
+// Note: node atomically batches writes — all seed = ... assignments
+// would read pre-tick state. The three steps are combined into one
+// expression so the LCG advances correctly each tick.
+node fasta [count < N][count == N] {
+    seed = (seed * IA + IC) % IM;
+    print!((seed % 26 + 97) as Char);
+    count = count + 1;
+    term;
+};
