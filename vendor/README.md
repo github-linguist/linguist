@@ -99,6 +99,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **CAP CDS:** [SAP/cds-textmate-grammar](https://github.com/SAP/cds-textmate-grammar)
 - **CIL:** [google/selinux-policy-languages](https://github.com/google/selinux-policy-languages)
 - **CLIPS:** [psicomante/CLIPS-sublime](https://github.com/psicomante/CLIPS-sublime)
+- **CLIST:** [Portll/mainframe-grammars](https://github.com/Portll/mainframe-grammars)
 - **CMake:** [microsoft/vscode-cmake-tools](https://github.com/microsoft/vscode-cmake-tools)
 - **COBOL:** [spgennard/vscode_cobol](https://github.com/spgennard/vscode_cobol)
 - **CODEOWNERS:** [Alhadis/language-etc](https://github.com/Alhadis/language-etc)
