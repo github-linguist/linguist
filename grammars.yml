@@ -476,6 +476,7 @@ vendor/grammars/gradle.tmbundle:
 - source.groovy.gradle
 vendor/grammars/grammar:
 - source.erlang
+- text.html.markdown
 vendor/grammars/graphiql:
 - inline.graphql
 - inline.graphql.markdown.codeblock
@@ -1308,6 +1309,7 @@ vendor/grammars/veryl:
 - source.veryl
 vendor/grammars/vespa/integration/tmgrammar/grammars:
 - source.vespaSchema
+- source.vespaYQL
 vendor/grammars/vsc-ember-syntax:
 - inline.hbs
 - inline.template
@@ -1422,9 +1424,12 @@ vendor/grammars/vscode-kolmafia-ash:
 - source.ash
 vendor/grammars/vscode-language-nextflow:
 - markdown.nextflow.codeblock
+- nextflow.interpolation.injection
+- nextflow.script.injection
 - source.nextflow
 - source.nextflow-config
 - source.nextflow-groovy
+- source.nextflow-log
 vendor/grammars/vscode-lean:
 - markdown.lean.codeblock
 - source.lean
@@ -1564,6 +1569,7 @@ vendor/grammars/vscode_cobol:
 - source.pli
 - source.rmcobol
 - source.utreport
+- text.html.cobmd
 vendor/grammars/vscode_mikrotik_routeros_script:
 - source.rsc
 vendor/grammars/wgsl-analyzer:
