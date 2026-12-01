@@ -273,6 +273,7 @@ class TestHeuristics < Minitest::Test
 
   def test_asm_by_heuristics
     assert_heuristics({
+      "HLASM" => all_fixtures("HLASM", "*.asm"),
       "Motorola 68K Assembly" => all_fixtures("Motorola 68K Assembly", "*.asm"),
       "Assembly" => all_fixtures("Assembly", "*.asm")
     })
