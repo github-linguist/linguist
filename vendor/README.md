@@ -189,6 +189,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **Earthly:** [earthly/earthfile-grammar](https://github.com/earthly/earthfile-grammar)
 - **EasyCrypt:** [nirapod-labs/easycrypt-vscode](https://github.com/nirapod-labs/easycrypt-vscode)
 - **Easybuild:** [MagicStack/MagicPython](https://github.com/MagicStack/MagicPython)
+- **Easytrieve:** [Portll/mainframe-grammars](https://github.com/Portll/mainframe-grammars)
 - **Ecere Projects:** [Nixinova/NovaGrammars](https://github.com/Nixinova/NovaGrammars)
 - **Ecmarkup:** [Alhadis/language-etc](https://github.com/Alhadis/language-etc)
 - **Edge:** [edge-js/edge-vscode](https://github.com/edge-js/edge-vscode)
