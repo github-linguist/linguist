@@ -327,6 +327,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_bms_by_heuristics
+    assert_heuristics({
+      "CICS BMS" => all_fixtures("CICS BMS", "*.bms"),
+      nil => Dir.glob("#{fixtures_path}/Generic/bms/nil/*")
+    })
+  end
+
   def test_bs_by_heuristics
     assert_heuristics({
       "BrighterScript" => all_fixtures("BrighterScript", "*.bs"),

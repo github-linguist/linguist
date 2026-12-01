@@ -178,6 +178,11 @@ disambiguations:
     - negative_pattern: '(?i)[ \t]*gosub '
   - language: QuickBASIC
     named_pattern: quickbasic
+- extensions: ['.bms']
+  rules:
+  - language: CICS BMS
+    # A DFHMSD, DFHMDI or DFHMDF macro, after an optional label
+    pattern: '(?i)^[\w@#$]*[ \t]+DFHM(?:SD|DI|DF)\b'
 - extensions: ['.bs']
   rules:
   - language: Bikeshed
