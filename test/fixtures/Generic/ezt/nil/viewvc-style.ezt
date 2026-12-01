@@ -1,0 +1,11 @@
+[include "include/header.ezt" "log"]
+[if-any entries]
+<table>
+[for entries]
+  <tr><td>[entries.rev]</td><td>[entries.author]</td><td>[entries.log]</td></tr>
+[end]
+</table>
+[else]
+<p>No file revisions match the job filter.</p>
+[end]
+[include "include/footer.ezt"]

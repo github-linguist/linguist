@@ -477,6 +477,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_ezt_by_heuristics
+    assert_heuristics({
+      "Easytrieve" => all_fixtures("Easytrieve", "*.ezt") + Dir.glob("#{fixtures_path}/Generic/ezt/Easytrieve/*.ezt"),
+      nil => Dir.glob("#{fixtures_path}/Generic/ezt/nil/*.ezt")
+    })
+  end
+
   def test_f_by_heuristics
     assert_heuristics({
       "Fortran" => all_fixtures("Fortran", "*.f") + all_fixtures("Fortran", "*.for"),

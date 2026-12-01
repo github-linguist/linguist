@@ -331,6 +331,12 @@ disambiguations:
     - '^\s*def(?:exception|impl|macro|module|protocol)[(\s]'
   - language: Euphoria
     named_pattern: euphoria
+- extensions: ['.ezt']
+  rules:
+  - language: Easytrieve
+    and:
+    - pattern: '^[ \t]*(?:JOB(?:[ \t]|$)|SORT[ \t]+[A-Z0-9#@$-]+[ \t]+TO[ \t])'
+    - pattern: '^[ \t]*(?:FILE|DEFINE|REPORT)[ \t]+[A-Z0-9#@$-]+'
 - extensions: ['.f']
   rules:
   - language: Forth
