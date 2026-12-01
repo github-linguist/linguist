@@ -632,6 +632,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **Silverstripe Templates:** [gorriecoe/atom-silverstripe](https://github.com/gorriecoe/atom-silverstripe)
 - **Simple File Verification:** [Alhadis/language-etc](https://github.com/Alhadis/language-etc)
 - **Singularity:** [onnovalkering/vscode-singularity](https://github.com/onnovalkering/vscode-singularity)
+- **Skip:** [SkipLabs/vscode-skip](https://github.com/SkipLabs/vscode-skip)
 - **Skript:** [SkriptLang/skript-grammar](https://github.com/SkriptLang/skript-grammar)
 - **Slang:** [shader-slang/slang-vscode-extension](https://github.com/shader-slang/slang-vscode-extension)
 - **Slash:** [slash-lang/Slash.tmbundle](https://github.com/slash-lang/Slash.tmbundle)
