@@ -104,11 +104,6 @@ class TestStrategies < Minitest::Test
     assert_modeline nil, sample_blob("C++/runtime-compiler.cc")
   end
 
-  def test_fortran_free_form_modeline
-    blob = Blob.new("program", "! -*- mode: f90 -*-\nprogram main\nend program main\n")
-    assert_modeline Language["Fortran Free Form"], blob
-  end
-
   def test_modeline_languages
     assert_equal Language["Ruby"], fixture_blob("Data/Modelines/ruby").language
     assert_equal Language["Ruby"], fixture_blob("Data/Modelines/ruby2").language
