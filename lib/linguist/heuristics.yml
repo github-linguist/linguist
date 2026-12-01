@@ -252,6 +252,15 @@ disambiguations:
   rules:
   - language: GSC
     named_pattern: gsc
+- extensions: ['.csd']
+  rules:
+  - language: Csound Document
+    pattern: '<CsoundSynthesizer>'
+  - language: CICS CSD
+    and:
+    - pattern: '(?i)^[ \t]*DEFINE[ \t]+[A-Z][A-Z0-9]*\([^)\n]+\)'
+    - pattern: '(?i)\bGROUP\([^)\n]+\)'
+  - language: Csound Document
 - extensions: ['.csl']
   rules:
   - language: XML

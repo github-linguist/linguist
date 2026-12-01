@@ -412,6 +412,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_csd_by_heuristics
+    assert_heuristics({
+      "CICS CSD" => all_fixtures("CICS CSD", "*.csd"),
+      "Csound Document" => all_fixtures("Csound Document", "*.csd")
+    })
+  end
+
   def test_csl_by_heuristics
     assert_heuristics({
       "Kusto" => all_fixtures("Kusto", "*.csl"),
