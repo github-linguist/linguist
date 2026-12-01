@@ -216,6 +216,16 @@ disambiguations:
     pattern: '^class'
   - language: OpenCL
     pattern: '\/\* |\/\/ |^\}'
+- extensions: ['.clist']
+  rules:
+  - language: CLIST
+    pattern:
+    # A PROC, CONTROL, SET &var =, EXIT CODE( or ALLOC FI( statement at line start
+    - '(?i)^[ \t]*(?:[a-z@#$][\w@#$]*:[ \t]*)?PROC[ \t]+\d+(?:[ \t]|$)'
+    - '(?i)^[ \t]*CONTROL[ \t]+(?:NO)?(?:LIST|CONLIST|SYMLIST|MSG|PROMPT|FLUSH|CAPS|MAIN|END)\b'
+    - '(?i)^[ \t]*SET[ \t]+&[a-z@#$][\w@#$]*[ \t]*='
+    - '(?i)^[ \t]*EXIT[ \t]+CODE\('
+    - '(?i)^[ \t]*ALLOC(?:ATE)?[ \t]+(?:FI|FILE|DD|DA|DATASET)\('
 - extensions: ['.cls']
   rules:
   - language: Visual Basic 6.0

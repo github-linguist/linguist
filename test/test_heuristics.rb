@@ -370,6 +370,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_clist_by_heuristics
+    assert_heuristics({
+      "CLIST" => all_fixtures("CLIST", "*.clist"),
+      nil => Dir.glob("#{fixtures_path}/Generic/clist/nil/*")
+    })
+  end
+
   def test_cls_by_heuristics
     assert_heuristics({
       "Visual Basic 6.0" => all_fixtures("Visual Basic 6.0", "*.cls"),
