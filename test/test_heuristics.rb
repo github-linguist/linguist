@@ -427,6 +427,13 @@ class TestHeuristics < Minitest::Test
     }, "test.d")
   end
 
+  def test_dbd_by_heuristics
+    assert_heuristics({
+      "IMS Control Block" => all_fixtures("IMS Control Block", "*.dbd"),
+      nil => Dir.glob("#{fixtures_path}/Generic/dbd/nil/*.dbd")
+    })
+  end
+
   def test_dsp_by_heuristics
     assert_heuristics({
       "Faust" => all_fixtures("Faust", "*.dsp"),
@@ -786,6 +793,13 @@ class TestHeuristics < Minitest::Test
     }, alt_name="man.mdoc")
   end
 
+  def test_mfs_by_heuristics
+    assert_heuristics({
+      "IMS Control Block" => all_fixtures("IMS Control Block", "*.mfs"),
+      nil => Dir.glob("#{fixtures_path}/Generic/mfs/nil/*.mfs")
+    })
+  end
+
   def test_ml_by_heuristics
     ambiguous = [
       "#{samples_path}/OCaml/date.ml",
@@ -1005,6 +1019,13 @@ class TestHeuristics < Minitest::Test
     assert_heuristics({
       "INI" => all_fixtures("INI", "*.properties"),
       "Java Properties" => all_fixtures("Java Properties", "*.properties")
+    })
+  end
+
+  def test_psb_by_heuristics
+    assert_heuristics({
+      "IMS Control Block" => all_fixtures("IMS Control Block", "*.psb"),
+      nil => Dir.glob("#{fixtures_path}/Generic/psb/nil/*.psb")
     })
   end
 

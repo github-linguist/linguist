@@ -301,6 +301,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **IFC:** [NepomukWolf/vscode-ifc](https://github.com/NepomukWolf/vscode-ifc)
 - **IGOR Pro:** [byte-physics/language-igor](https://github.com/byte-physics/language-igor)
 - **IL Assembly:** [mg0x7BE/il-assembly-grammar](https://github.com/mg0x7BE/il-assembly-grammar)
+- **IMS Control Block:** [spgennard/vscode_cobol](https://github.com/spgennard/vscode_cobol)
 - **INI:** [textmate/ini.tmbundle](https://github.com/textmate/ini.tmbundle)
 - **ISPC:** [ispc/ispc.syntax](https://github.com/ispc/ispc.syntax)
 - **Idris:** [idris-hackers/idris-sublime](https://github.com/idris-hackers/idris-sublime)

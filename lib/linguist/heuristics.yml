@@ -273,6 +273,12 @@ disambiguations:
     #  : dependency
     # path/file.ext1 : some/path/../file.ext2
     pattern: '([\/\\].*:\s+.*\s\\$|: \\$|^[ %]:|^[\w\s\/\\.]+\w+\.\w+\s*:\s+[\w\s\/\\.]+\w+\.\w+)'
+- extensions: ['.dbd']
+  rules:
+  - language: IMS Control Block
+    and:
+    - pattern: '(?i)^(?:[a-z@#$_][a-z0-9@#$_]*)?[ \t]+DBD[ \t]+[a-z]+='
+    - pattern: '(?i)^(?:[a-z@#$_][a-z0-9@#$_]*)?[ \t]+(?:SEGM|DBDGEN)\b'
 - extensions: ['.dsp']
   rules:
   - language: Microsoft Developer Studio Project
@@ -653,6 +659,12 @@ disambiguations:
   - language: GCC Machine Description
     pattern: '^(;;|\(define_)'
   - language: Markdown
+- extensions: ['.mfs']
+  rules:
+  - language: IMS Control Block
+    and:
+    - pattern: '(?i)^(?:[a-z@#$_][a-z0-9@#$_]*)?[ \t]+(?:MSGEND|FMTEND)\b'
+    - pattern: '(?i)^(?:[a-z@#$_][a-z0-9@#$_]*)?[ \t]+(?:MFLD|DFLD)\b'
 - extensions: ['.ml']
   rules:
   - language: OCaml
@@ -850,6 +862,12 @@ disambiguations:
     named_pattern: key_equals_value
   - language: Java Properties
     pattern: '^[^#!][^:]*:'
+- extensions: ['.psb']
+  rules:
+  - language: IMS Control Block
+    and:
+    - pattern: '(?i)^(?:[a-z@#$_][a-z0-9@#$_]*)?[ \t]+PCB[ \t]+[a-z]+='
+    - pattern: '(?i)^(?:[a-z@#$_][a-z0-9@#$_]*)?[ \t]+PSBGEN\b'
 - extensions: ['.q']
   rules:
   - language: q
