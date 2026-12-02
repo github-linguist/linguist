@@ -40,3 +40,27 @@ This is the procedure for making a new release of Linguist. The entire process n
     Note: syntax highlighting changes won't take effect until the updated `github/treelights` repo has been deployed.
 
 [gpr]: https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-rubygems-registry
+
+## Publishing the Docker image manually
+
+The [Publish Docker image workflow](https://github.com/github-linguist/linguist/actions/workflows/publish_docker_image.yml) publishes the release tag and `latest` to `ghcr.io/github-linguist/linguist`. If publishing fails, build from a local checkout of the release tag without initializing submodules. The Dockerfile installs the released gem from RubyGems, so ensure the gem is available there first.
+
+Authenticate to `ghcr.io` with a personal access token (classic) with `write:packages` and write access to the package. Authorize the token for organization SSO if required:
+
+```bash
+docker login ghcr.io -u YOUR_GITHUB_USERNAME
+```
+
+In a fresh clone or worktree checked out at the release tag, run:
+
+```bash
+docker buildx build --platform linux/amd64 \
+  --build-arg LINGUIST_VERSION=v9.8.0 \
+  --label org.opencontainers.image.source=https://github.com/github-linguist/linguist \
+  --tag ghcr.io/github-linguist/linguist:v9.8.0 \
+  --tag ghcr.io/github-linguist/linguist:latest \
+  --push .
+docker run --rm --pull always --platform linux/amd64 ghcr.io/github-linguist/linguist:v9.8.0 github-linguist --version
+```
+
+Replace `v9.8.0` with the release being published. Update `latest` only for the current stable release. This publishes the image without the workflow's GitHub artifact attestation. Re-running an old failed workflow uses its original workflow definition, not subsequent fixes on `main`.
