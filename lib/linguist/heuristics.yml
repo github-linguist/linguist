@@ -407,6 +407,17 @@ disambiguations:
     pattern: '^(?:<|[a-zA-Z-][a-zA-Z0-9_-]+[ \t]+\w)|\$\{\w+[^\r\n]*?\}|^[ \t]*(?:<#--.*?-->|<#(?:[a-z]+)\s[^>]*>.*?</#(?:[a-z]+)>|\[#--.*?--\]|\[#(?:[a-z]+)\s[^\]]*\].*?\[#(?:[a-z]+)\])'
   - language: Fluent
     pattern: '^-?[a-zA-Z][a-zA-Z0-9_-]* *=|\{\$-?[a-zA-Z][-\w]*(?:\.[a-zA-Z][-\w]*)?\}'
+- extensions: ['.fun']
+  rules:
+  - language: Fun
+    pattern:
+    - '(?m)^[ \t]*#'
+    - '(?i)\bend[ \t]+(?:if|fun|class|loop|case|try|do)\b'
+    - '(?i)\bvar[ \t]+[A-Za-z_][A-Za-z0-9_]*[ \t]*[=(]'
+    - '\?\.'
+    # Brace-delimited blocks: if exp { ... } / while|for ... { ... }
+    - '(?im)^[ \t]*(?:if|elsif|else|while|for|do|fun)\b[^{}\r\n]*\{[ \t]*$'
+  - language: Standard ML
 - extensions: ['.fx']
   rules:
   - language: HLSL

@@ -222,6 +222,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **FreeBASIC:** [peters-ben-0007/VBDotNetSyntax](https://github.com/peters-ben-0007/VBDotNetSyntax)
 - **FreeMarker:** [freemarker/FreeMarker.tmbundle](https://github.com/freemarker/FreeMarker.tmbundle)
 - **Frege:** [atom-haskell/language-haskell](https://github.com/atom-haskell/language-haskell)
+- **Fun:** [Funlang/funide](https://github.com/Funlang/funide)
 - **Futhark:** [Alhadis/language-etc](https://github.com/Alhadis/language-etc)
 - **G-code:** [appliedengdesign/vscode-gcode-syntax](https://github.com/appliedengdesign/vscode-gcode-syntax)
 - **GAP:** [dhowden/gap-tmbundle](https://github.com/dhowden/gap-tmbundle)
