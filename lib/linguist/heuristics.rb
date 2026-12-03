@@ -25,7 +25,7 @@ module Linguist
 
       @heuristics.each do |heuristic|
         if heuristic.matches?(blob.name, candidates)
-          return Array(heuristic.call(data))
+          return heuristic.call(data)
         end
       end
 
@@ -42,23 +42,22 @@ module Linguist
       @heuristics
     end
 
-    # Internal: Load heuristics from 'heuristics.yml'.
+    # Internal: Load heuristics from 'heuristics.yml', requiring exact language names.
     def self.load()
-      if @heuristics.any?
-        return
-      end
+      return if @heuristics
 
       data = self.load_config
       named_patterns = data['named_patterns'].map { |k,v| [k, self.to_regex(v)] }.to_h
+      languages = Language.all.to_h { |language| [language.name, language] }
 
-      data['disambiguations'].each do |disambiguation|
+      @heuristics = data['disambiguations'].map do |disambiguation|
         exts = disambiguation['extensions']
-        rules = disambiguation['rules']
-        rules.map! do |rule|
-          rule['pattern'] = self.parse_rule(named_patterns, rule)
-          rule
+        rules = disambiguation['rules'].map do |rule|
+          names = rule['language']
+          names = [names] unless names.is_a?(Array)
+          { 'pattern' => self.parse_rule(named_patterns, rule), 'languages' => languages.fetch_values(*names) }
         end
-        @heuristics << new(exts, rules)
+        new(exts, rules)
       end
     end
 
@@ -94,9 +93,6 @@ module Linguist
       end
     end
 
-    # Internal: Array of defined heuristics
-    @heuristics = []
-
     # Internal
     def initialize(exts, rules)
       @exts = exts
@@ -110,9 +106,7 @@ module Linguist
 
     # Internal: Return the heuristic's candidate languages
     def languages
-      @rules.map do |rule|
-        [rule['language']].flatten(2).map { |name| Language[name] }
-      end.flatten.uniq
+      @rules.flat_map { |rule| rule['languages'] }.uniq
     end
 
     # Internal: Check if this heuristic matches the candidate filenames or
@@ -128,14 +122,7 @@ module Linguist
       matched = @rules.find do |rule|
         rule['pattern'].match?(data)
       end
-      if !matched.nil?
-        languages = matched['language']
-        if languages.is_a?(Array)
-          languages.map{ |l| Language[l] }
-        else
-          Language[languages]
-        end
-      end
+      matched ? matched['languages'].dup : []
     end
   end
 
