@@ -31,7 +31,7 @@ This is the procedure for making a new release of Linguist. The entire process n
 13. Tag and push: `git tag vx.xx.xx; git push --tags`
 14. Create a GitHub release with the pushed tag (https://github.com/github/linguist/releases/new) and populate it using the "Generate release notes" button.
 15. Build a grammars tarball (`./script/build-grammars-tarball`) and attach it to the GitHub release
-16. Push to rubygems.pkg.github.com -- `gem push --key github --host https://rubygems.pkg.github.com/github github-linguist-3.0.0.gem`. See [Working with the RubyGems registry][gpr] for more details.
+16. Push to rubygems.pkg.github.com -- `gem push --key github --host https://rubygems.pkg.github.com/github github-linguist-3.0.0.gem && gem push --key github --host https://rubygems.pkg.github.com/github-linguist github-linguist-3.0.0.gem`. See [Working with the RubyGems registry][gpr] for more details.
 17. Push to rubygems.org -- `gem push github-linguist-3.0.0.gem`
 18. Update and deploy the following repositories to use the new gem in production:
     - `github/github` - if backporting, label for backporting to the latest version of GitHub Enterprise Server only.
