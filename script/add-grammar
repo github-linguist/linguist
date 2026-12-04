@@ -1,20 +1,141 @@
 #!/bin/sh
-# shellcheck disable=SC2006,SC2021
 set -e
 
 usage="${0##*/} [-q|--quiet] [--replace submodule] url"
 unset replace quiet
 
 # Print non-essential feedback
-log()([ "$quiet" ] || printf '%s\n' "$@")
+log() {
+	[ "$quiet" ] || printf '%s\n' "$@"
+}
 
 # Print an error message
-warn()(printf '%s: %s\n' "${0##*/}" "$@")
+warn() {
+	printf '%s: %s\n' "${0##*/}" "$@" >&2
+}
 
 # Display a shortened help summary and bail with an error code
-bad_invocation(){
+bad_invocation() {
 	printf '%s\n' "$usage" >&2
 	exit 2
+}
+
+# Run a command silently, printing its output only if it fails
+run_quietly() {
+	cmd_log="$backup_dir/cmd.log"
+	if "$@" >"$cmd_log" 2>&1; then
+		return 0
+	else
+		rc=$?
+		cat "$cmd_log" >&2
+		return "$rc"
+	fi
+}
+
+make_writable_and_remove() {
+	if [ -e "$1" ] || [ -L "$1" ]; then
+		if [ -d "$1" ]; then
+			find "$1" -type d -exec chmod u+w {} + 2>/dev/null || :
+		fi
+		rm -rf -- "$1"
+	fi
+}
+
+backup_file() {
+	if [ -f "$1" ]; then
+		cp -p "$1" "$2"
+	fi
+}
+
+backup_tree() {
+	if [ -e "$1" ] || [ -L "$1" ]; then
+		cp -PRp "$1" "$2"
+	fi
+}
+
+restore_file() {
+	if [ -f "$1" ]; then
+		cp -p "$1" "$2"
+	fi
+}
+
+restore_tree() {
+	if [ -e "$1" ] || [ -L "$1" ]; then
+		mkdir -p "$(dirname "$2")"
+		make_writable_and_remove "$2"
+		cp -PRp "$1" "$2"
+	fi
+}
+
+backup_dir=
+mutations_started=0
+succeeded=0
+had_grammars_dir=0
+had_gitmodules=0
+
+rollback() {
+	set +e
+	warn 'An error occurred; reverting changes...'
+	cd "$root" || return 1
+
+	# Remove any newly added submodule files and metadata
+	if [ -n "$path" ]; then
+		make_writable_and_remove "$path"
+		make_writable_and_remove "$git_dir/modules/$path"
+		restore_tree "$backup_dir/existing_path_module" "$git_dir/modules/$path"
+	fi
+
+	# Restore the replaced submodule if --replace was used
+	if [ -n "$replace" ]; then
+		restore_tree "$backup_dir/replace_worktree" "$replace"
+		restore_tree "$backup_dir/replace_module" "$git_dir/modules/$replace"
+	fi
+
+	# Restore modified repository files and git metadata
+	if [ "$had_gitmodules" -eq 1 ]; then
+		restore_file "$backup_dir/gitmodules" .gitmodules
+	else
+		rm -f .gitmodules
+	fi
+	restore_file "$backup_dir/grammars.yml" grammars.yml
+	restore_file "$backup_dir/README.md" vendor/README.md
+	restore_tree "$backup_dir/licenses" vendor/licenses
+	restore_file "$backup_dir/config" "$git_common_dir/config"
+	restore_file "$backup_dir/config.worktree" "$git_dir/config.worktree"
+	restore_file "$backup_dir/index" "$git_dir/index"
+
+	# Remove grammars/ directory if grammar-compiler created it
+	if [ "$had_grammars_dir" -eq 0 ] && [ -d grammars ]; then
+		rmdir grammars 2>/dev/null || :
+	fi
+}
+
+remove_backup_dir() {
+	if [ -n "$backup_dir" ] && [ -d "$backup_dir" ]; then
+		make_writable_and_remove "$backup_dir"
+	fi
+}
+
+cleanup() {
+	status=$?
+	trap - EXIT INT TERM HUP
+	set +e
+	if [ "$mutations_started" -eq 1 ] && [ "$succeeded" -eq 0 ]; then
+		rollback
+	fi
+	remove_backup_dir
+	exit "$status"
+}
+
+on_signal() {
+	sig=$1
+	trap - EXIT INT TERM HUP
+	set +e
+	if [ "$mutations_started" -eq 1 ] && [ "$succeeded" -eq 0 ]; then
+		rollback
+	fi
+	remove_backup_dir
+	kill -s "$sig" $$
 }
 
 
@@ -39,16 +160,19 @@ while [ -n "$1" ]; do case $1 in
 
 	# Hide non-essential feedback
 	-q | --quiet)
-		quiet=1
-		break ;;
+		quiet=1 ;;
 
 	# Replace an existing submodule
 	-r* | --replace | --replace=*)
 		case $1 in
-			-r|--replace) replace=$2; shift ;; # -r [module], --replace [module]
+			-r|--replace)
+				[ $# -ge 2 ] || bad_invocation
+				replace=$2
+				shift ;; # -r [module], --replace [module]
 			-r*)          replace=${1#??}   ;; # -r[module]
 			--replace=*)  replace=${1#*=}   ;; # --replace=[module]
-		esac ;;
+		esac
+		[ -n "$replace" ] || bad_invocation ;;
 
 	# Double-dash: Terminate option parsing
 	--)
@@ -57,7 +181,7 @@ while [ -n "$1" ]; do case $1 in
 
 	# Invalid option: abort
 	--* | -?*)
-		warn 'invalid option: "%s"' "${0##*/}" "$1" >&2
+		warn "invalid option: \"$1\""
 		bad_invocation ;;
 
 	# Argument not prefixed with a dash
@@ -85,56 +209,132 @@ log 'Checking Docker is installed and running'
 docker ps >/dev/null
 
 # Make sure we're running from checkout directory
-root=`git rev-parse --git-dir`
-root="${root%/.git}"
-# shellcheck disable=SC3013
-if [ ! "$root" = .git ] && [ -d "$root" ] && ! [ . -ef "$root" ] >/dev/null 2>&1; then
+root=$(git rev-parse --show-toplevel)
+if [ "$(pwd -P)" != "$root" ]; then
 	log "Switching directory to $root"
-	cd "$root"
+	cd "$root" || exit 1
 fi
+git_dir=$(git rev-parse --git-dir)
+git_dir=$(cd "$git_dir" && pwd -P)
+git_common_dir=$(git rev-parse --git-common-dir)
+git_common_dir=$(cd "$git_common_dir" && pwd -P)
 
 # Ensure the given URL is an HTTPS link
-url=`script/normalise-url --protocol=https "$1"`
-
-# Make sure it's not already registered
+url=$(script/normalise-url --protocol=https "$1")
 path="vendor/grammars/${url##*/}"
 path="${path%.git}"
-if [ -e "$path" ] && [ -z "$replace" ]; then
-	warn "Submodule '$path' already exists. Did you forget the '--replace' option?"
-	warn "Run '$0 --help' for invocation advice"
+
+# Resolve the submodule being replaced before modifying anything
+if [ "$replace" ]; then
+	replace_arg=$replace
+	replace=$(printf %s "$replace" \
+		| tr '[:upper:]' '[:lower:]' \
+		| sed 's/^\(.*\/\)\{0,1\}vendor\///; s/^grammars\///; s/\/$//')
+	if [ -f .gitmodules ]; then
+		replace=$(git config --file .gitmodules --list \
+			| grep -Fi -m1 -- "submodule.vendor/grammars/$replace.url=" \
+			| sed 's/\.url=.*//; s/^submodule\.//' || :)
+	else
+		replace=
+	fi
+	if [ -z "$replace" ]; then
+		warn "Submodule '$replace_arg' does not exist. Aborting."
+		exit 1
+	fi
+fi
+
+# Make sure the target submodule path is not already registered elsewhere
+existing=
+if [ -f .gitmodules ]; then
+	existing=$(git config --file .gitmodules --list \
+		| grep -Fi -m1 -- "submodule.$path.url=" \
+		| sed 's/\.url=.*//; s/^submodule\.//' || :)
+fi
+if [ -n "$existing" ] || [ -e "$path" ]; then
+	if [ -z "$replace" ]; then
+		warn "Submodule '${existing:-$path}' already exists. Did you forget the '--replace' option?"
+		warn "Run '$0 --help' for invocation advice"
+		exit 1
+	elif [ "${existing:-$path}" != "$replace" ]; then
+		warn "Submodule '${existing:-$path}' already exists and is not '$replace'. Aborting."
+		exit 1
+	fi
+fi
+
+# Verify the remote repository is reachable and has commits before editing the repo
+log "Verifying repository URL: $url"
+ls_remote_rc=0
+ls_remote_err=$({ GIT_TERMINAL_PROMPT=0 git ls-remote --exit-code "$url" HEAD >/dev/null; } 2>&1) || ls_remote_rc=$?
+if [ "$ls_remote_rc" -ne 0 ]; then
+	if [ "$ls_remote_rc" -eq 2 ]; then
+		warn "Repository '$url' has no commits (HEAD not found). Aborting."
+	else
+		warn "Unable to access repository '$url'. Please check the URL and try again."
+		[ -n "$ls_remote_err" ] && printf '%s\n' "$ls_remote_err" >&2
+	fi
 	exit 1
 fi
 
+# Snapshot files and git metadata so any failure cleanly rolls back changes
+if [ -d grammars ]; then
+	had_grammars_dir=1
+fi
+if [ -f .gitmodules ]; then
+	had_gitmodules=1
+fi
+
+trap 'cleanup' EXIT
+trap 'on_signal INT' INT
+trap 'on_signal TERM' TERM
+trap 'on_signal HUP' HUP
+
+tmp_base="${TMPDIR:-/tmp}"
+tmp_base="${tmp_base%/}"
+backup_dir=$(mktemp -d "$tmp_base/add-grammar.XXXXXX")
+
+backup_file "$git_common_dir/config" "$backup_dir/config"
+backup_file "$git_dir/config.worktree" "$backup_dir/config.worktree"
+backup_file "$git_dir/index" "$backup_dir/index"
+backup_file .gitmodules "$backup_dir/gitmodules"
+backup_file grammars.yml "$backup_dir/grammars.yml"
+backup_file vendor/README.md "$backup_dir/README.md"
+backup_tree vendor/licenses "$backup_dir/licenses"
+
+if [ -n "$replace" ]; then
+	backup_tree "$replace" "$backup_dir/replace_worktree"
+	backup_tree "$git_dir/modules/$replace" "$backup_dir/replace_module"
+fi
+
+path_lc=$(printf %s "$path" | tr '[:upper:]' '[:lower:]')
+replace_lc=$(printf %s "$replace" | tr '[:upper:]' '[:lower:]')
+if [ "$path_lc" != "$replace_lc" ] && [ -d "$git_dir/modules/$path" ]; then
+	backup_tree "$git_dir/modules/$path" "$backup_dir/existing_path_module"
+fi
+
+mutations_started=1
+
 # Remove the old submodule if we're `--replace`ing one
 if [ "$replace" ]; then
-
-	# Normalise submodule reference
-	replace=`printf %s "$replace" \
-		| tr '[A-Z]' '[a-z]' \
-		| sed 's/^\(.*\/\)\{0,1\}vendor\///; s/^grammars\///'`
-	replace=`git config --list \
-		| grep -Fi -m1 "submodule.vendor/grammars/$replace.url=" \
-		| sed 's/\.url=.*//; s/^submodule\.//' || :`
-	[ "$replace" ] || {
-		warn "Submodule '$replace' does not exist. Aborting."
-		exit 1
-	}
-
 	log "Deregistering submodule: $replace"
-	git submodule deinit "$replace"
+	if git config --get "submodule.$replace.url" >/dev/null 2>&1; then
+		git submodule deinit "$replace"
+	fi
 	git rm -rf "$replace"
-	rm -rf ".git/modules/$replace"
-	script/grammar-compiler update -f >/dev/null 2>&1
+	make_writable_and_remove "$git_dir/modules/$replace"
+	run_quietly script/grammar-compiler update -f
 fi
 
 log "Registering new submodule: $url"
-git submodule add -f "$url" "$path"
+make_writable_and_remove "$git_dir/modules/$path"
+GIT_TERMINAL_PROMPT=0 git submodule add -f "$url" "$path"
 script/grammar-compiler add "$path"
 
 log 'Caching grammar license'
 bundle exec licensed cache -c vendor/licenses/config.yml
 
 log 'Updating grammar documentation in vendor/README.md'
-bundle exec rake samples >/dev/null 2>&1
+run_quietly bundle exec rake samples
 script/sort-submodules
 script/list-grammars
+
+succeeded=1
