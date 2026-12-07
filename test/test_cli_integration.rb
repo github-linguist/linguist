@@ -13,6 +13,7 @@ class TestCLIIntegration < Minitest::Test
     system("git init --quiet")
     system("git config user.name 'Test User'")
     system("git config user.email 'test@example.com'")
+    system("git config --local commit.gpgsign false", exception: true)
   end
 
   def teardown

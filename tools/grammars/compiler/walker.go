@@ -45,6 +45,10 @@ func (w *walker) checkRegexps(rule *grammar.Rule) {
 }
 
 func (w *walker) walk(rule *grammar.Rule) {
+	if rule == nil {
+		return
+	}
+
 	w.checkInclude(rule)
 	w.checkRegexps(rule)
 

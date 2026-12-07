@@ -44,6 +44,16 @@ class TestPedantic < Minitest::Test
     assert_sorted HEURISTICS['named_patterns'].keys
   end
 
+  def test_heuristics_use_canonical_language_names
+    HEURISTICS['disambiguations'].each do |disambiguation|
+      disambiguation['rules'].each do |rule|
+        [rule['language']].flatten.each do |name|
+          assert LANGUAGES.key?(name), "Unknown or non-canonical heuristic language name: #{name.inspect}"
+        end
+      end
+    end
+  end
+
   def test_heuristics_tests_are_sorted
     file = File.expand_path("../test_heuristics.rb", __FILE__)
     tests = File.open(file).each.grep(/^ *def test_[0-9a-z_]+_by_heuristics/)

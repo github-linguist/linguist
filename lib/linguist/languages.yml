@@ -159,11 +159,23 @@ APL:
   - apl
   - aplx
   - dyalog
+  - dyalogscript
   tm_scope: source.apl
   ace_mode: text
   codemirror_mode: apl
   codemirror_mime_type: text/apl
   language_id: 6
+ARM Assembly:
+  type: programming
+  color: "#eeeebb"
+  group: Assembly
+  aliases:
+  - armasm
+  extensions:
+  - ".s"
+  tm_scope: source.armasm
+  ace_mode: text
+  language_id: 97814729
 ASL:
   type: programming
   ace_mode: asl
@@ -433,6 +445,19 @@ ArkTS:
   codemirror_mode: javascript
   codemirror_mime_type: application/typescript
   language_id: 56341321
+Artistic Style Configuration:
+  type: data
+  color: "#8ea8ff"
+  filenames:
+  - ".astylerc"
+  aliases:
+  - astyle
+  - astylerc
+  tm_scope: source.astylerc
+  ace_mode: properties
+  codemirror_mode: properties
+  codemirror_mime_type: text/x-properties
+  language_id: 254551626
 AsciiDoc:
   type: prose
   color: "#73a0c5"
@@ -609,6 +634,16 @@ BASIC:
   ace_mode: basic
   color: "#ff0000"
   language_id: 28923963
+BBC BASIC:
+  type: programming
+  color: "#004499"
+  aliases:
+  - bbcbasic
+  extensions:
+  - ".bas"
+  tm_scope: source.bbcbasic
+  ace_mode: text
+  language_id: 980104359
 BBCode:
   type: markup
   extensions:
@@ -687,6 +722,7 @@ Bend:
   - ".bend"
   tm_scope: source.bend
   ace_mode: text
+  color: "#8b83b5"
   language_id: 571794812
 Berry:
   type: programming
@@ -1015,6 +1051,18 @@ CLIPS:
   tm_scope: source.clips
   ace_mode: text
   language_id: 46
+CLLE:
+  type: programming
+  ace_mode: text
+  color: "#00C0C0"
+  aliases:
+  - control language
+  - ile cl
+  extensions:
+  - ".clle"
+  - ".clp"
+  tm_scope: source.cl
+  language_id: 128466777
 CMake:
   type: programming
   color: "#DA3434"
@@ -1209,6 +1257,14 @@ CartoCSS:
   ace_mode: text
   tm_scope: source.css.mss
   language_id: 53
+Cedar:
+  type: programming
+  color: "#51732F"
+  extensions:
+  - ".cedar"
+  tm_scope: source.cedar
+  ace_mode: text
+  language_id: 658370221
 Ceylon:
   type: programming
   color: "#dfa535"
@@ -1496,6 +1552,14 @@ Common Workflow Language:
   color: "#B5314C"
   tm_scope: source.cwl
   language_id: 988547172
+Compact:
+  type: programming
+  color: "#3d6bfc"
+  extensions:
+  - ".compact"
+  tm_scope: source.compact
+  ace_mode: text
+  language_id: 150469806
 Component Pascal:
   type: programming
   color: "#B0CE4E"
@@ -1688,6 +1752,16 @@ D2:
   tm_scope: source.d2
   ace_mode: text
   language_id: 37531557
+DAX:
+  type: programming
+  color: "#F7E17C"
+  extensions:
+  - ".dax"
+  aliases:
+  - data analysis expressions
+  tm_scope: source.dax
+  ace_mode: text
+  language_id: 968586875
 DIGITAL Command Language:
   type: programming
   aliases:
@@ -1769,6 +1843,14 @@ Daslang:
   tm_scope: source.daslang
   ace_mode: text
   language_id: 648759486
+DataFlex:
+  type: programming
+  color: "#ff5f1f"
+  extensions:
+  - ".pkg"
+  tm_scope: source.dataflex
+  ace_mode: text
+  language_id: 677000987
 DataWeave:
   type: programming
   color: "#003a52"
@@ -1795,6 +1877,16 @@ DenizenScript:
   - ".dsc"
   tm_scope: source.denizenscript
   language_id: 435000929
+Device Modeling Language:
+  type: programming
+  aliases:
+  - DML
+  extensions:
+  - ".dml"
+  ace_mode: text
+  color: "#0068B5"
+  tm_scope: source.dml
+  language_id: 806438883
 Dhall:
   type: programming
   color: "#dfafff"
@@ -1876,7 +1968,9 @@ Dune:
   type: programming
   ace_mode: lisp
   filenames:
+  - dune
   - dune-project
+  - dune-workspace
   tm_scope: source.dune
   color: "#89421e"
   language_id: 754574151
@@ -2399,6 +2493,8 @@ Fortran Free Form:
   group: Fortran
   color: "#4d41b1"
   type: programming
+  aliases:
+  - f90
   extensions:
   - ".f90"
   - ".f03"
@@ -2939,6 +3035,14 @@ Golo:
   tm_scope: source.golo
   ace_mode: text
   language_id: 133
+Goose:
+  type: programming
+  color: "#40E0D0"
+  extensions:
+  - ".goose"
+  tm_scope: source.goose
+  ace_mode: text
+  language_id: 897293049
 Gosu:
   type: programming
   color: "#82937f"
@@ -3100,6 +3204,14 @@ HIP:
   codemirror_mode: clike
   codemirror_mime_type: text/x-c++src
   language_id: 674379998
+HLASM:
+  type: programming
+  color: "#2ba84a"
+  extensions:
+  - ".asm"
+  tm_scope: source.hlasm
+  ace_mode: text
+  language_id: 266785623
 HLSL:
   type: programming
   color: "#aace60"
@@ -3438,6 +3550,7 @@ INI:
   - ".coveragerc"
   - ".flake8"
   - ".gitreview"
+  - ".perlcriticrc"
   - ".pylintrc"
   - HOSTS
   - buildozer.spec
@@ -3562,6 +3675,16 @@ Imba:
   ace_mode: text
   tm_scope: source.imba
   language_id: 1057618448
+Indent Profile:
+  type: data
+  color: "#54463a"
+  aliases:
+  - indent
+  filenames:
+  - ".indent.pro"
+  tm_scope: source.indent-profile
+  ace_mode: text
+  language_id: 1064163815
 Inform 7:
   type: programming
   wrap: true
@@ -4146,6 +4269,14 @@ KakouneScript:
   - kakrc
   ace_mode: text
   language_id: 603336474
+KerML:
+  type: programming
+  color: "#5C6BC0"
+  extensions:
+  - ".kerml"
+  tm_scope: source.kerml
+  ace_mode: text
+  language_id: 435722551
 KerboScript:
   type: programming
   ace_mode: text
@@ -4363,6 +4494,7 @@ Latte:
   language_id: 196
 Lean:
   type: programming
+  color: "#3d6ac9"
   extensions:
   - ".lean"
   - ".hlean"
@@ -4621,6 +4753,13 @@ Luau:
   interpreters:
   - luau
   language_id: 365050359
+Lumerical Script:
+  type: programming
+  extensions:
+  - ".lsf"
+  tm_scope: source.lumscript
+  ace_mode: text
+  language_id: 214100541
 M:
   type: programming
   aliases:
@@ -4810,6 +4949,17 @@ Mako:
   tm_scope: text.html.mako
   ace_mode: text
   language_id: 221
+Maple:
+  type: programming
+  color: "#00476d"
+  aliases:
+  - mpl
+  tm_scope: source.maple
+  ace_mode: text
+  extensions:
+  - ".maple"
+  - ".mpl"
+  language_id: 605847501
 Markdown:
   type: prose
   color: "#083fa1"
@@ -5106,6 +5256,7 @@ MoonBit:
   filenames:
   - moon.mod
   - moon.pkg
+  - pkg.generated.mbti
   tm_scope: source.moonbit
   ace_mode: text
   language_id: 181453007
@@ -5321,7 +5472,7 @@ Nextflow:
   type: programming
   ace_mode: groovy
   tm_scope: source.nextflow
-  color: "#3ac486"
+  color: "#0DC09D"
   extensions:
   - ".nf"
   filenames:
@@ -5753,6 +5904,7 @@ Option List:
   filenames:
   - ".ackrc"
   - ".ert-runner"
+  - ".perltidyrc"
   - ".rspec"
   - ".yardopts"
   - ackrc
@@ -5875,6 +6027,19 @@ PHP:
   aliases:
   - inc
   language_id: 272
+PL/I:
+  fs_name: PLI
+  type: programming
+  color: "#0f62fe"
+  aliases:
+  - pl1
+  - pli
+  extensions:
+  - ".pli"
+  - ".pl1"
+  tm_scope: source.pli
+  ace_mode: text
+  language_id: 78087571
 PLSQL:
   type: programming
   ace_mode: plsql
@@ -7473,6 +7638,7 @@ Scala:
   extensions:
   - ".scala"
   - ".kojo"
+  - ".mill"
   - ".sbt"
   - ".sc"
   interpreters:
@@ -7669,6 +7835,14 @@ Sieve:
   codemirror_mode: sieve
   codemirror_mime_type: application/sieve
   language_id: 208976687
+Silverstripe Templates:
+  type: markup
+  color: "#005AE1"
+  extensions:
+  - ".ss"
+  tm_scope: text.html.ss
+  ace_mode: text
+  language_id: 332108002
 Simple File Verification:
   type: data
   group: Checksums
@@ -7690,6 +7864,22 @@ Singularity:
   - Singularity
   ace_mode: text
   language_id: 987024632
+Skip:
+  type: programming
+  color: "#dea584"
+  extensions:
+  - ".sk"
+  tm_scope: source.skip
+  ace_mode: text
+  language_id: 574768600
+Skript:
+  type: programming
+  color: "#FF9800"
+  extensions:
+  - ".sk"
+  tm_scope: source.skript
+  ace_mode: text
+  language_id: 754733364
 Slang:
   type: programming
   color: "#1fbec9"
@@ -7881,6 +8071,7 @@ Starlark:
   color: "#76d275"
   extensions:
   - ".bzl"
+  - ".MODULE.bazel"
   - ".star"
   filenames:
   - BUCK
@@ -8013,6 +8204,17 @@ Swift:
   codemirror_mode: swift
   codemirror_mime_type: text/x-swift
   language_id: 362
+SysML:
+  type: programming
+  color: "#3F51B5"
+  aliases:
+  - sysmlv2
+  - sysml2
+  extensions:
+  - ".sysml"
+  tm_scope: source.sysml
+  ace_mode: text
+  language_id: 627066216
 SystemVerilog:
   type: programming
   color: "#DAE1C2"
@@ -8517,6 +8719,7 @@ Unity3D Asset:
   - ".meta"
   - ".prefab"
   - ".unity"
+  - ".wlt"
   tm_scope: source.yaml
   language_id: 380
 Unix Assembly:
@@ -8695,6 +8898,14 @@ Verse:
   tm_scope: source.verse
   ace_mode: text
   language_id: 180832205
+Veryl:
+  type: programming
+  color: "#27a357"
+  extensions:
+  - ".veryl"
+  tm_scope: source.veryl
+  ace_mode: text
+  language_id: 735748450
 Vespa Schema Definition:
   type: data
   color: "#61D790"
@@ -8756,6 +8967,18 @@ Vim script:
   - vimrc
   ace_mode: text
   language_id: 388
+Vim9 Script:
+  type: programming
+  color: "#007030"
+  tm_scope: source.vim9
+  aliases:
+  - vim9
+  - vim9script
+  extensions:
+  - ".vim"
+  - ".vim9"
+  ace_mode: text
+  language_id: 534204182
 Visual Basic .NET:
   type: programming
   color: "#945db7"
@@ -9201,6 +9424,7 @@ XML:
   - ".vxml"
   - ".wixproj"
   - ".workflow"
+  - ".wsb"
   - ".wsdl"
   - ".wsf"
   - ".wxi"
@@ -9555,6 +9779,14 @@ edn:
   - ".edn"
   tm_scope: source.clojure
   language_id: 414
+env-spec:
+  type: data
+  color: "#f59956"
+  filenames:
+  - ".env.schema"
+  tm_scope: source.env-spec
+  ace_mode: text
+  language_id: 124121082
 fish:
   type: programming
   color: "#4aae47"
@@ -9610,6 +9842,16 @@ kvlang:
   color: "#1da6e0"
   tm_scope: source.python.kivy
   language_id: 970675279
+lsFusion:
+  type: programming
+  color: "#2DC1F7"
+  extensions:
+  - ".lsf"
+  tm_scope: source.lsf
+  ace_mode: text
+  aliases:
+  - lsf
+  language_id: 738602892
 mIRC Script:
   type: programming
   color: "#3d57c3"
@@ -9629,7 +9871,7 @@ mcfunction:
 mdsvex:
   type: markup
   color: "#5f9ea0"
-  tm_scope: none
+  tm_scope: text.html.pfm
   ace_mode: markdown
   codemirror_mode: gfm
   codemirror_mime_type: text/x-gfm

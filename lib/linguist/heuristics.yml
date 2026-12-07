@@ -112,6 +112,13 @@ disambiguations:
     pattern: '^(\/\/.+|((import|export)\s+)?(function|int|float|char)\s+((room|repeatedly|on|game)_)?([A-Za-z]+[A-Za-z_0-9]+)\s*[;\(])'
 - extensions: ['.asm']
   rules:
+  - language: HLASM
+    pattern:
+    - '(?i)^(?:[a-z@#$_][\w@#$]*)?[ \t]+(?:DSECT|RSECT)\b'
+    - '(?i)^(?:[a-z@#$_][\w@#$]*)?[ \t]+[AR]MODE[ \t]+(?:24|31|64|ANY)\b'
+    - '(?i)^(?:[a-z@#$_][\w@#$]*)?[ \t]+USING[ \t]+[^\s,]+,[ \t]*R?(?:1[0-5]|[0-9])\b'
+    - '^(?:[A-Za-z@#$_][\w@#$]*)?[ \t]+BR[ \t]+R?14\b'
+    - '(?i)^(?:[a-z@#$_][\w@#$]*)?[ \t]+STM[ \t]+R?14,R?12,12\(R?13\)'
   - language: Assembly
     pattern: '(?i)mov\s+[^\s]{2,},'
   - language: Motorola 68K Assembly
@@ -134,6 +141,8 @@ disambiguations:
   rules:
   - language: B4X
     pattern: '\A\W{0,3}(?:.*(?:\r?\n|\r)){0,9}B4(?:J|A|R|i)=true'
+  - language: BBC BASIC
+    named_pattern: bbcbasic
   - language: FreeBASIC
     named_pattern: freebasic
   - language: FreeBASIC
@@ -214,6 +223,16 @@ disambiguations:
     pattern: '^class'
   - language: OpenCL
     pattern: '\/\* |\/\/ |^\}'
+- extensions: ['.clp']
+  rules:
+  - language: CLIPS
+    pattern: '^\s*\(def(?:class|facts|function|generic|global|instances|message-handler|method|module|rule|template)\b'
+  - language: CLLE
+    pattern:
+    - '(?i)^\d*\s*(?:[a-z][a-z0-9_]*:\s*)?PGM\b'
+    - '(?i)\bENDPGM\b'
+    - '(?i)\bDCL\s+(?:VAR\()?&'
+    - '(?i)\b(?:CHGVAR|MONMSG)\b'
 - extensions: ['.cls']
   rules:
   - language: Visual Basic 6.0
@@ -574,6 +593,20 @@ disambiguations:
   - language: LoomScript
     pattern: '^\s*package\s*[\w\.\/\*\s]*\s*\{'
   - language: LiveScript
+- extensions: ['.lsf']
+  rules:
+  - language: lsFusion
+    # Every lsFusion file starts with a module header: "MODULE Name;"
+    pattern: '^[ \t]*MODULE[ \t]+[A-Za-z]\w*[ \t]*;'
+  - language: Lumerical Script
+    pattern:
+    # Commands that build or query a simulation: "switchtolayout;", "addrect;", "set('x', 0);"
+    - '^[ \t]*(?:switchtolayout|selectall|deleteall|closeall|newproject|redrawoff|add[a-z0-9]+)[ \t]*;'
+    - '^[ \t]*(?:select|set|setnamed|getnamed|getdata|getresult)[ \t]*\([ \t]*["'']'
+    # Output of a value: "?expression;"
+    - '^[ \t]*\?[ \t]*[\w"''(][^;\n]*;'
+    # Loop over a range: "for(i=1:10) {"
+    - '^[ \t]*for[ \t]*\([ \t]*\w+[ \t]*=[^;)\n]*:[^;\n]*\)[ \t]*\{'
 - extensions: ['.lsp', '.lisp']
   rules:
   - language: Common Lisp
@@ -754,6 +787,13 @@ disambiguations:
     pattern: '<\?hh'
   - language: PHP
     pattern: '<\?[^h]'
+- extensions: ['.pkg']
+  rules:
+  - language: DataFlex
+    and:
+    - pattern: '^\s*Use [a-zA-Z0-9_$]+'
+    - pattern: '^\s*(Class [a-zA-Z0-9_$]+ is a|is an [a-zA-Z0-9_$]+)|(Function|Procedure [a-zA-Z0-9_$]+)'
+    - pattern: '^\s*End_Class|End_Function|End_Procedure'
 - extensions: ['.pkl']
   rules:
     - language: Pkl
@@ -903,6 +943,8 @@ disambiguations:
     pattern: '^[ \t]*:(?:local|global)[ \t]+[A-Za-z0-9]+(?:[ \t;]|\r?$)'
 - extensions: ['.s']
   rules:
+  - language: ARM Assembly
+    named_pattern: armasm
   - language: Unix Assembly
     pattern: '(?i:mov[lq]?)\s+[%\$]'
   - language: Assembly
@@ -964,6 +1006,12 @@ disambiguations:
   - language: Quartus Simulation IP
     pattern: '^[ \t]*set_global_assignment\b'
   - language: SIP
+- extensions: ['.sk']
+  rules:
+  - language: Skip
+    pattern: '^(?:module\s+(?:alias\s+)?\w+\s*[;=]|(?:(?:private|protected|native|mutable|value|base|extension|untracked|async|overridable|deferred|macro|frozen|readonly)\s+)*(?:class|trait|type|fun|const)\s+\w)'
+  - language: Skript
+    pattern: '\{[_a-zA-Z]\w*(?:::[\w*]+)*\}'
 - extensions: ['.sol']
   rules:
   - language: Solidity
@@ -1140,12 +1188,22 @@ disambiguations:
     pattern: '\A##fileformat=VCF'
   - language: vCard
     pattern: '\ABEGIN:VCARD'
+- extensions: ['.vim']
+  rules:
+  - language: Vim9 Script
+    pattern: '^\s*vim9script(?:\s+noclear)?\s*$'
+  - language: Vim script
 - extensions: ['.w']
   rules:
   - language: OpenEdge ABL
     pattern: '&ANALYZE-SUSPEND _UIB-CODE-BLOCK _CUSTOM _DEFINITIONS'
   - language: CWeb
     pattern: '^@(<|\w+\.)'
+- extensions: ['.wlt']
+  rules:
+  - language: Unity3D Asset
+    pattern: '^%TAG !u! tag:unity3d\.com,'
+  - language: Wolfram Language
 - extensions: ['.x']
   rules:
   - language: DirectX 3D File
@@ -1172,6 +1230,19 @@ disambiguations:
     named_pattern: json
   - language: Yacc
 named_patterns:
+  armasm:
+  # Directives specific to the ObjAsm / armasm (SDT, ADS, RVCT, Keil MDK) syntax
+  - '^(?:[^\s;#][^\s;]*)?[ \t]+(?:AREA|ROUT|GET)[ \t]'
+  bbcbasic:
+  # Keywords and constructs specific to BBC BASIC: procedure definitions,
+  # the ADVAL, GCOL, OSCLI and VDU keywords, byte-wise file access, and the
+  # inline assembler. HIMEM and LOMEM are deliberately excluded because
+  # Applesoft BASIC also has them.
+  - 'DEF *PROC[\w`]'
+  - 'ENDPROC\b'
+  - '(?:^|[^A-Za-z])(?:ADVAL|GCOL|OSCLI|VDU)(?:[^A-Za-z_]|$)'
+  - '(?:BGET|BPUT) *#'
+  - '\[ *OPT\b'
   cpp:
   - '^\s*#\s*include <(cstdint|string|vector|map|list|array|bitset|queue|stack|forward_list|unordered_map|unordered_set|(i|o|io)stream)>'
   - '^\s*template\s*<'

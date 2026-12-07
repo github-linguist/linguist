@@ -48,6 +48,13 @@ class TestGenerated < Minitest::Test
     generated_loading_data(File.join(samples_path, name), negate)
   end
 
+  def test_moonbit_package_interface
+    generated_without_loading_data("pkg.generated.mbti")
+    generated_sample_without_loading_data("MoonBit/filenames/pkg.generated.mbti")
+    generated_without_loading_data("pkg.mbti", true)
+    generated_without_loading_data("other.generated.mbti", true)
+  end
+
   def test_check_generated
     # Xcode project files
     generated_sample_without_loading_data("Binary/MainMenu.nib")
@@ -171,6 +178,11 @@ class TestGenerated < Minitest::Test
 
     # Pipenv
     generated_sample_without_loading_data("Dummy/Pipfile.lock")
+
+    # Rails error pages
+    generated_fixture_loading_data("Generated/Rails/public/404.html")
+    generated_fixture_loading_data("Generated/Rails/public/406-unsupported-browser.html")
+    generated_fixture_loading_data("Generated/Rails-custom/public/404.html", true)
 
     # HTML
     generated_fixture_loading_data("HTML/attr-swapped.html")

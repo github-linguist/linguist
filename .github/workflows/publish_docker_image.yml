@@ -41,6 +41,7 @@ jobs:
         id: push
         uses: docker/build-push-action@v6
         with:
+          context: .
           push: true
           build-args: |
             LINGUIST_VERSION=${{ github.event.release.tag_name }}
