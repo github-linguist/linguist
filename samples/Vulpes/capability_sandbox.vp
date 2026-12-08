@@ -1,0 +1,8 @@
+den sandbox {
+    capabilities: [read("examples/"), process];  // no network, no write
+    let data = read_file("examples/data/config.json");
+    let config = parse_json(data);
+    let seen = process(config);
+    print(seen);
+    write("output.json", data);              // ERROR: write not in capabilities
+}

@@ -1,0 +1,49 @@
+fn tokenize(text) {
+    let lines = text.split("\n");
+    return tokenize_lines(lines, 0, 1, []);
+}
+
+fn tokenize_lines(lines, i, ln, acc) {
+    if i >= len(lines) {
+        acc.push(["eof", "", ln]);
+        return acc;
+    }
+    let rest = tokenize_line(lines[i], 0, ln, acc);
+    return tokenize_lines(lines, i + 1, ln + 1, rest);
+}
+
+fn tokenize_line(s, i, ln, acc) {
+    if i >= len(s) {
+        return acc;
+    }
+    let ch = s[i];
+    if ch == " " || ch == "\t" || ch == "\r" {
+        return tokenize_line(s, i + 1, ln, acc);
+    }
+    if ch == "/" && char_at(s, i + 1) == "/" {
+        return acc;
+    }
+    if ch == "\"" {
+        return scan_string(s, i + 1, ln, "", acc);
+    }
+    if ch == "'" {
+        return scan_char(s, i + 1, ln, "", acc);
+    }
+    if is_digit(ch) {
+        return scan_number(s, i, ln, "", acc);
+    }
+    if is_ident_start(ch) {
+        return scan_word(s, i, ln, "", acc);
+    }
+    let two = ch + char_at(s, i + 1);
+    if two_ops.contains(" " + two + " ") {
+        acc.push(["op", two, ln]);
+        return tokenize_line(s, i + 2, ln, acc);
+    }
+    if one_ops.contains(ch) {
+        acc.push(["op", ch, ln]);
+        return tokenize_line(s, i + 1, ln, acc);
+    }
+    return tokenize_line(s, i + 1, ln, acc);
+}
+

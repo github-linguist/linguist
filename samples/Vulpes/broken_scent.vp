@@ -1,0 +1,10 @@
+den req {
+    let buf = read_file("examples/data.csv");
+    let kept = {
+        den scratch {
+            let tmp = buf.split('\n');    // tmp born in scratch
+            tmp[0]                        // ← used here
+        }                                 // scratch ends
+    };
+    print(kept);                          // used in req
+}

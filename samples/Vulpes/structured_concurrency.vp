@@ -1,0 +1,17 @@
+fn combine(users, orders, reviews) {
+    users + " | " + orders + " | " + reviews
+}
+
+fn handle_request(id) {
+    pack {                                    // all children must finish
+        let jobs = spawn! {
+            let users = fetch(id, "users");
+            let orders = fetch(id, "orders");
+            let reviews = fetch(id, "reviews");
+        };
+        let result = combine(jobs.users, jobs.orders, jobs.reviews);
+        print(result);                        // waits for all jobs
+    }                                         // jobs joined here
+}
+
+handle_request(42);
