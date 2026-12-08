@@ -1,128 +1,60 @@
 module Linguist
   module Strategy
     class Modeline
-      EMACS_MODELINE = %r[
-        (?-m)
+      # These regexes must not use lookarounds, possessive quantifiers, atomic groups or
+      # Ruby-only flags. That keeps them linear-time in Ruby and compatible with the Go and
+      # Rust regex engines. Check with `script/check-regex-compatibility`.
 
-        # Opening delimiter
-        -\*-
+      # Name of the Emacs major-mode, which corresponds to syntax or filetype
+      EMACS_MODE = /([^:;\s]+)/.source
 
-        (?:
-          # Short form: `-*- ruby -*-`
-          [ \t]*
-          (?=
-            [^:;\s]+  # Name of mode
-            [ \t]*    # Optional whitespace
-            -\*-      # Closing delimiter
-          )
-          |
+      # A mode name touching the closing delimiter can't end in `-` or `*`. Don't allow stuff
+      # like `ruby--*-` to match; it'll invalidate the mode. Emacs has no problems reading
+      # `ruby --*-`, however.
+      EMACS_MODE_TOUCHING_END = /([^:;\s]*[^-*:;\s])-\*-/.source
 
-          # Longer form: `-*- foo:bar; mode: ruby; -*-`
-          (?:
-            .*?[ \t;] # Preceding variables: `-*- foo:bar bar:baz;`
-            |
-            (?<=-\*-) # Not preceded by anything: `-*-mode:ruby-*-`
-          )
+      # Short form: `-*- ruby -*-`
+      EMACS_SHORT_FORM = /[ \t]*(?:#{EMACS_MODE}[ \t]+-\*-|#{EMACS_MODE_TOUCHING_END})/.source
 
-          # Explicitly-named variable: `mode: ruby` or `mode  : ruby`
-          [ \t]* mode [ \t]* : [ \t]*
-        )
+      # Longer form: `-*- foo:bar; mode: ruby; -*-` or `-*-mode:ruby-*-`
+      EMACS_MODE_VARIABLE = /(?:.*?[ \t;])?[ \t]*mode[ \t]*:[ \t]*/.source
+      EMACS_LONG_FORM = /#{EMACS_MODE_VARIABLE}(?:#{EMACS_MODE}[ \t;].*?-\*-|#{EMACS_MODE_TOUCHING_END})/.source
 
-        # Name of major-mode, which corresponds to syntax or filetype
-        ([^:;\s]+)
+      EMACS_MODELINE = /(?i)-\*-(?:#{EMACS_SHORT_FORM}|#{EMACS_LONG_FORM})/
 
-        # Ensure the name is terminated correctly
-        (?=
-          # Followed by semicolon or whitespace
-          [ \t;]
-          |
-          # Touching the ending sequence: `ruby-*-`
-          (?<![-*])   # Don't allow stuff like `ruby--*-` to match; it'll invalidate the mode
-          -\*-        # Emacs has no problems reading `ruby --*-`, however.
-        )
+      # Start of a Vim modeline (syntax documented in E520): `vi:`, `vim:`, `Vim:`,
+      # a versioned `vim<700:`, or ` ex:` which requires leading whitespace to avoid
+      # matching stuff like "lex:".
+      VIM_PREFIX = /(?:(?:^|[ \t])(?:vi(?:m(?:[<=>]?[0-9]+)?)?|Vim(?:[<=>]?[0-9]+)?)|[ \t]ex):/.source
 
-        # If we've gotten this far, it means the modeline is valid.
-        # We gleefully skip past everything up until reaching "-*-"
-        .*?
+      # An option's value. An unescaped colon ends it, and escaped characters don't:
+      # `titlestring=\ ft=sh` is read by Vim as { titlestring: " ft=sh" }.
+      VIM_VALUE = /(?:[^\\\s:]|\\.)*/.source
 
-        # Closing delimiter
-        -\*-
-      ]xi
+      # Only the filetype allows whitespace before `=`. Allowing it here would make the
+      # option list ambiguous, as the whitespace could also be a separator.
+      VIM_OPTION = /(?:\w+|\w*=#{VIM_VALUE})/.source
 
-      VIM_MODELINE = %r[
-        (?-m)
+      # Any option name except `se` and `set`, which begin the set form.
+      VIM_NOT_SET = /(?:[^\Ws]\w*|s(?:[^\We]\w*)?|se(?:[^\Wt]\w*|t\w+))/.source
 
-        # Start of modeline (syntax documented in E520)
-        (?:
-          # `vi:`, `vim:` or `Vim:`
-          (?:^|[ \t]) (?:vi|Vi(?=m))
+      VIM_FILETYPE = /(?:filetype|ft|syntax)[ \t]*=(\w+)/.source
 
-          # Check if specific Vim version(s) are requested (won't work in vi/ex)
-          (?:
-            # Versioned modeline. `vim<700:` targets Vim versions older than 7.0
-            m
-            [<=>]?    # If comparison operator is omitted, *only* this version is targeted
-            [0-9]+    # Version argument = (MINOR_VERSION_NUMBER * 100) + MINOR_VERSION_NUMBER
-            |
+      # `vim: set ft=ruby:` is partly compatible with older versions of Vi. Options are
+      # separated by whitespace, and a colon is required to end them.
+      VIM_SET_FORM = /[ \t]*set?[ \t]+(?:#{VIM_OPTION}[ \t]+)*#{VIM_FILETYPE}(?:[ \t][^\r\n:]*)?:/.source
 
-            # Unversioned modeline. `vim:` targets any version of Vim.
-            m
-          )?
-          |
+      # `vim: ft=ruby` or `vim:noai:ts=4 ft=ruby`. Options are separated by whitespace or
+      # colons. The first option can't be `se` or `set` followed by whitespace.
+      VIM_FIRST_OPTION = /(?:#{VIM_NOT_SET}(?:=#{VIM_VALUE})?|(?:set?)?=#{VIM_VALUE})/.source
+      VIM_LEAD = /(?:#{VIM_FIRST_OPTION}[ \t:]+|set?:[ \t:]*|:[ \t:]*)/.source
+      VIM_FORM = /[ \t]*(?:#{VIM_LEAD}(?:#{VIM_OPTION}[ \t:]+)*)?#{VIM_FILETYPE}(?:[\s:]|\z)/.source
 
-          # `ex:`, which requires leading whitespace to avoid matching stuff like "lex:"
-          [ \t] ex
-        )
+      VIM_MODELINE = /#{VIM_PREFIX}(?:#{VIM_SET_FORM}|#{VIM_FORM})/
 
-        # If the option-list begins with `set ` or `se `, it indicates an alternative
-        # modeline syntax partly-compatible with older versions of Vi. Here, the colon
-        # serves as a terminator for an option sequence, delimited by whitespace.
-        (?=
-          # So we have to ensure the modeline ends with a colon
-          : (?=[ \t]* set? [ \t] [^\r\n:]+ :) |
-
-          # Otherwise, it isn't valid syntax and should be ignored
-          : (?![ \t]* set? [ \t])
-        )
-
-        # Possible (unrelated) `option=value` pairs to skip past
-        (?:
-          # Option separator, either
-          (?:
-            # 1. A colon (possibly surrounded by whitespace)
-            [ \t]* : [ \t]*     # vim: noai :  ft=sh:noexpandtab
-            |
-
-            # 2. At least one (horizontal) whitespace character
-            [ \t]               # vim: noai ft=sh noexpandtab
-          )
-
-          # Option's name. All recognised Vim options have an alphanumeric form.
-          \w*
-
-          # Possible value. Not every option takes an argument.
-          (?:
-            # Whitespace between name and value is allowed: `vim: ft   =sh`
-            [ \t]*=
-
-            # Option's value. Might be blank; `vim: ft= ` means "use no filetype".
-            (?:
-              [^\\\s]    # Beware of escaped characters: titlestring=\ ft=sh
-              |          # will be read by Vim as { titlestring: " ft=sh" }.
-              \\.
-            )*
-          )?
-        )*
-
-        # The actual filetype declaration
-        [ \t:] (?:filetype|ft|syntax) [ \t]*=
-
-        # Language's name
-        (\w+)
-
-        # Ensure it's followed by a legal separator (including EOL)
-        (?=$|\s|:)
-      ]x
+      private_constant :EMACS_MODE, :EMACS_MODE_TOUCHING_END, :EMACS_SHORT_FORM, :EMACS_MODE_VARIABLE,
+                       :EMACS_LONG_FORM, :VIM_PREFIX, :VIM_VALUE, :VIM_OPTION, :VIM_NOT_SET, :VIM_FILETYPE,
+                       :VIM_SET_FORM, :VIM_FIRST_OPTION, :VIM_LEAD, :VIM_FORM
 
       MODELINES = [EMACS_MODELINE, VIM_MODELINE]
 
@@ -156,7 +88,7 @@ module Linguist
       # Returns a String or nil
       def self.modeline(data)
         match = MODELINES.map { |regex| data.match(regex) }.reject(&:nil?).first
-        match[1] if match
+        match.captures.compact.first if match
       end
     end
   end
