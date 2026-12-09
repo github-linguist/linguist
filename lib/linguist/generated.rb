@@ -950,9 +950,10 @@ module Linguist
       end
 
       # HTML tag: <meta name="generator" content="…" />
-      matches = lines[0..30].join(' ').scan(/<meta(\s[^>]+)>/i)
+      # The closing ">" is optional so an unclosed tag ends the scan instead of being retried at every "<meta".
+      matches = lines[0..30].join(' ').scan(/<meta(\s[^>]*)(>?)/i).reject { |_, close| close.empty? }
       return false if matches.empty?
-      return matches.map {|x| extract_html_meta(x) }.any? do |attr|
+      return matches.map {|attrs, _| extract_html_meta(attrs) }.any? do |attr|
         attr["name"].to_s.downcase == 'generator' &&
         [attr["content"], attr["value"]].any? do |cv|
           !cv.nil? &&
@@ -1021,9 +1022,9 @@ module Linguist
     end
 
     # Internal: Extract a Hash of name/content pairs from an HTML <meta> tag
-    def extract_html_meta(match)
+    def extract_html_meta(attrs)
       # Attribute name and its double-quoted, single-quoted or bare value, after whitespace.
-      (match.last.delete_suffix("/").strip.scan(
+      (attrs.delete_suffix("/").strip.scan(
         /(?:^|\s)(name|content|value)\s*=\s*("[^"]+"|'[^']+'|[^\s"']+)/i
       )).map do |match|
         key = match[0].downcase
