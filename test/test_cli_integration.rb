@@ -160,4 +160,31 @@ class TestCLIIntegration < Minitest::Test
     refute_match(/data\.nc/, stdout, "Should exclude Git LFS pointer blobs from breakdown output")
     refute_match(/nesC:/, stdout, "Should not report a language section created only by an LFS pointer blob")
   end
+
+  def test_single_file_not_committed_falls_back_to_file_blob
+    File.write('committed.rb', "puts 'committed'\n")
+    system("git add .")
+    system("git commit -m 'Initial commit' --quiet")
+    File.write('uncommitted.rb', "puts 'Hello, World!'\n")
+
+    stdout, stderr, status = Open3.capture3(
+      "bundle", "exec", "github-linguist", File.join(@temp_dir, "uncommitted.rb"),
+      chdir: @original_dir
+    )
+
+    assert status.success?, "CLI command failed: #{stderr}"
+    assert_match(/language:\s+Ruby/, stdout)
+  end
+
+  def test_single_file_in_repository_without_commits
+    File.write('test.rb', "puts 'Hello, World!'\n")
+
+    stdout, stderr, status = Open3.capture3(
+      "bundle", "exec", "github-linguist", File.join(@temp_dir, "test.rb"),
+      chdir: @original_dir
+    )
+
+    assert status.success?, "CLI command failed: #{stderr}"
+    assert_match(/language:\s+Ruby/, stdout)
+  end
 end

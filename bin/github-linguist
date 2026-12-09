@@ -118,9 +118,11 @@ def github_linguist(args)
       file_full_path = File.realpath(path)
       rugged = Rugged::Repository.discover(file_full_path)
       file_rel_path = file_full_path.sub(rugged.workdir, '')
-      oid = -> { rugged.head.target.tree.walk_blobs { |r, b| return b[:oid] if r + b[:name] == file_rel_path } }
-      blob = Linguist::LazyBlob.new(rugged, oid.call, file_rel_path)
-    rescue Rugged::RepositoryError
+      oid = -> { rugged.head.target.tree.walk_blobs { |r, b| return b[:oid] if r + b[:name] == file_rel_path }; nil }
+      blob_oid = oid.call
+      raise Rugged::RepositoryError, "#{file_rel_path} is not committed" unless blob_oid
+      blob = Linguist::LazyBlob.new(rugged, blob_oid, file_rel_path)
+    rescue Rugged::RepositoryError, Rugged::ReferenceError
       blob = Linguist::FileBlob.new(path, Dir.pwd)
     end
 
