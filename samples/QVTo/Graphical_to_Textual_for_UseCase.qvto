@@ -1,0 +1,54 @@
+import TransformationUtils_Usecase;
+
+transformation Graphical_to_Textual_for_Usecase(in graphical : NOTATION, inout textual : TXT, in umlmodel : UML, in umlprimitives : UML);
+
+modeltype NOTATION uses notation('http://www.eclipse.org/gmf/runtime/1.0.2/notation');
+modeltype UML uses uml('http://www.eclipse.org/uml2/5.0.0/UML');
+modeltype TXT uses usecase('http://www.cooperateproject.de/modeling/textual/usecase/Usecase');
+modeltype TXTCMN uses textualCommons('http://www.cooperateproject.de/modeling/textual/commons');
+modeltype ECORE uses ecore('http://www.eclipse.org/emf/2002/Ecore');
+
+
+
+main() {
+    var diagrams := graphical.rootObjects()[notation::Diagram]->select(type="UseCase");
+    assert fatal (diagrams->size() = 1);
+
+    diagrams->map diagramToDiagram();
+}
+
+mapping notation::Diagram::diagramToDiagram() : usecase::UseCaseDiagram
+{
+    title := self.name;
+    rootPackage := self.map diagramToRootPackage();
+}
+
+mapping notation::Diagram::diagramToRootPackage() : usecase::RootPackage
+{
+    referencedElement := self.element.toElement();
+    systems := self.children->select(type = PAPYRUS_NOTATION_SHAPE_SUBJECT_REGULAR).map nodeToSystem();
+    actors := self.children->select(type = PAPYRUS_NOTATION_SHAPE_ACTOR_REGULAR).map nodeToBehavioredClassifier().oclAsType(usecase::Actor);
+    relationships := self.edges->onlyActorUsecaseEdges().map edgeToActorUsecaseRelationship();
+}
+
+mapping notation::Node::nodeToBehavioredClassifier() : usecase::BehavioredClassifier
+disjuncts notation::Node::nodeToUsecase, notation::Node::nodeToActor
+{
+}
+
+mapping notation::Node::nodeToSystem() : usecase::System
+{
+    referencedElement := self.element.toElement();
+    usecases := self.children->any(type = PAPYRUS_NOTATION_SHAPE_USECASECOMPARTMENT_REGULAR).children->select(type = PAPYRUS_NOTATION_SHAPE_USECASE_NESTED).map nodeToBehavioredClassifier().oclAsType(usecase::UseCase);
+    comments := self.getCommentShape().map commentToComment();
+    relationships := self.diagram.edges->onlyUsecaseEdges().map edgeToUsecaseRelationship();
+}
+
+mapping notation::Node::nodeToUsecase() : usecase::UseCase
+when {self.element.oclIsKindOf(uml::UseCase)}
+{
+    var umlUseCase := self.element.oclAsType(uml::UseCase);
+    referencedElement := self.element.toElement();
+    extensionPoints := self.children->any(type = PAPYRUS_NOTATION_SHAPE_EXTENSIONPOINTCOMPARTMENT_NESTED).children->select(type = PAPYRUS_NOTATION_NODE_EXTENSIONPOINTLABEL_REGULAR).map nodeToExtensionPoint();
+    comments := self.getCommentShape().map commentToComment();
+}
