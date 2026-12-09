@@ -4,15 +4,30 @@
 require "digest"
 require "open3"
 require "optparse"
+require "prism"
 require "tempfile"
 require "yaml"
 
 ROOT = File.expand_path("..", __dir__)
-DEFAULT_DATA_FILES = %w[
-  lib/linguist/heuristics.yml
-  lib/linguist/vendor.yml
-  lib/linguist/documentation.yml
-].map { |path| File.join(ROOT, path) }.freeze
+DEFAULT_DATA_FILES = (
+  %w[
+    lib/linguist/heuristics.yml
+    lib/linguist/vendor.yml
+    lib/linguist/documentation.yml
+  ].map { |path| File.join(ROOT, path) } + Dir[File.join(ROOT, "lib", "**", "*.rb")].sort
+).freeze
+# Ruby files that may build regexes by interpolation, mapped to the namespace defining them. Their Regexp constants
+# are checked in addition to their regex literals.
+RUBY_REGEX_NAMESPACES = {
+  "lib/linguist/strategy/modeline.rb" => "Linguist::Strategy::Modeline"
+}.freeze
+# Ruby files that build regexes at runtime, with the number of Regexp.new/compile/union calls they make. Each
+# call must only build from sources checked elsewhere: heuristics.yml, vendor.yml, documentation.yml, or literals.
+RUBY_REGEXP_CONSTRUCTORS = {
+  "lib/linguist/blob_helper.rb" => 3,
+  "lib/linguist/heuristics.rb" => 3
+}.freeze
+UNPORTABLE_REGEXP_OPTIONS = Regexp::IGNORECASE | Regexp::EXTENDED | Regexp::MULTILINE
 DEFAULT_ALLOWLIST = File.join(ROOT, "script", "regex-compatibility", "allowlist.yml")
 EXTERNAL_ENGINE_COMMANDS = {
   "go" => lambda { |patterns_file|
@@ -52,14 +67,10 @@ class PatternExtractor
   end
 
   def extract
-    config = YAML.load_file(@path)
-    patterns = case config
-    when Array
-      extract_pattern_list(config)
-    when Hash
-      extract_heuristics(config)
+    patterns = if File.extname(@path) == ".rb"
+      extract_regexp_literals + (RUBY_REGEX_NAMESPACES.key?(@label) ? extract_regexp_constants : [])
     else
-      raise "unsupported regex data in #{@path}"
+      extract_data(YAML.load_file(@path))
     end
 
     duplicate = patterns.group_by(&:location).find { |_location, records| records.length > 1 }
@@ -71,6 +82,81 @@ class PatternExtractor
   end
 
   private
+
+  def extract_data(config)
+    case config
+    when Array
+      extract_pattern_list(config)
+    when Hash
+      extract_heuristics(config)
+    else
+      raise "unsupported regex data in #{@path}"
+    end
+  end
+
+  def extract_regexp_literals
+    nodes = [Prism.parse_file(@path).tap { |result| raise "cannot parse #{@path}" if result.failure? }.value]
+    records = []
+    constant_values = []
+    constructors = 0
+    while (node = nodes.shift)
+      nodes.concat(node.compact_child_nodes)
+      location = "#{@label}:#{node.location.start_line}:#{node.location.start_column + 1}"
+      case node
+      when Prism::ConstantWriteNode
+        value = node.value
+        value = value.receiver if value.is_a?(Prism::CallNode) && value.name == :source && value.receiver
+        constant_values << value
+      when Prism::CallNode
+        constructors += 1 if regexp_constructor?(node)
+      when Prism::InterpolatedRegularExpressionNode, Prism::InterpolatedMatchLastLineNode
+        next if RUBY_REGEX_NAMESPACES.key?(@label) && constant_values.any? { |value| value.equal?(node) }
+
+        raise "#{location} interpolates a regex; assign it to a constant in a file listed in RUBY_REGEX_NAMESPACES"
+      when Prism::RegularExpressionNode, Prism::MatchLastLineNode
+        regexp = Regexp.new(node.unescaped, node.options)
+        if regexp.options & Regexp::EXTENDED != 0
+          raise "#{location} uses the x option; write it without extended syntax"
+        end
+
+        flags = { Regexp::IGNORECASE => "i", Regexp::MULTILINE => "s" }
+          .filter_map { |option, flag| flag if regexp.options & option != 0 }.join
+        source = flags.empty? ? regexp.source : "(?#{flags})#{regexp.source}"
+        @ruby_patterns << ruby_pattern(location, [regexp.to_s], :single)
+        records << pattern_record(source, location)
+      end
+    end
+
+    expected = RUBY_REGEXP_CONSTRUCTORS.fetch(@label, 0)
+    unless constructors == expected
+      raise "#{@label} has #{constructors} Regexp.new/compile/union calls, expected #{expected}; " \
+            "make sure their sources are checked and update RUBY_REGEXP_CONSTRUCTORS"
+    end
+    records
+  end
+
+  def regexp_constructor?(node)
+    %i[new compile union].include?(node.name) && node.receiver.is_a?(Prism::ConstantReadNode) &&
+      node.receiver.name == :Regexp
+  end
+
+  def extract_regexp_constants
+    namespace = RUBY_REGEX_NAMESPACES.fetch(@label)
+    require @path
+    mod = Object.const_get(namespace)
+
+    mod.constants(false).sort.filter_map do |name|
+      regexp = mod.const_get(name)
+      next unless regexp.is_a?(Regexp)
+
+      location = "#{@label}/#{name}"
+      unless (regexp.options & UNPORTABLE_REGEXP_OPTIONS).zero?
+        raise "#{location} uses Ruby regex options; use inline flags such as (?i) instead"
+      end
+      @ruby_patterns << ruby_pattern(location, [regexp.source], :single)
+      pattern_record(regexp.source, location)
+    end
+  end
 
   def extract_pattern_list(patterns)
     records = patterns.each_with_index.map do |source, index|
@@ -196,7 +282,8 @@ class Allowlist
     known_labels = (DEFAULT_DATA_LABELS + data_file_labels).uniq
     @entries = all_entries.select do |engine, location, _digest|
       label = known_labels.find do |candidate|
-        location.start_with?("#{candidate}/") || location.start_with?("#{candidate}[")
+        location.start_with?("#{candidate}/") || location.start_with?("#{candidate}[") ||
+          location.start_with?("#{candidate}:")
       end
       raise "unknown allowlist data file: #{location.inspect}" unless label
 
@@ -280,9 +367,10 @@ options = {
 }
 
 parser = OptionParser.new do |opts|
-  opts.banner = "Usage: #{File.basename($PROGRAM_NAME)} [options] [regex-data.yml ...]"
+  opts.banner = "Usage: #{File.basename($PROGRAM_NAME)} [options] [regex-data-file ...]"
   opts.separator ""
-  opts.separator "By default, checks heuristics.yml, vendor.yml, and documentation.yml."
+  opts.separator "By default, checks heuristics.yml, vendor.yml, documentation.yml, every regex literal in"
+  opts.separator "lib/**/*.rb, and the Regexp constants in files listed in RUBY_REGEX_NAMESPACES."
   opts.separator "Requires Ruby 3.2+, Go, and Cargo; use --engine to run one checker."
   opts.separator ""
   opts.on("--engine ENGINE", ["all", *ENGINES], "Engine to check (default: all)") do |engine|

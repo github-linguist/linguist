@@ -5,8 +5,8 @@ module Linguist
 
       # Public: RegExp for matching conventional manpage extensions
       #
-      # This is the same expression as that used by `github/markup`
-      MANPAGE_EXTS = /\.(?:[1-9](?![0-9])[a-z_0-9]*|0p|n|man|mdoc)(?:\.in)?$/i
+      # This is equivalent to the expression used by `github/markup`
+      MANPAGE_EXTS = /\.(?:[1-9](?:[a-z_][a-z_0-9]*)?|0p|n|man|mdoc)(?:\.in)?$/i
 
       # Public: Use the file extension to match a possible man page,
       # only if no other candidates were previously identified.
