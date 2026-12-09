@@ -317,6 +317,7 @@ module Linguist
         i = j + $&.length
         c += 1
       end
+      i = data.length if c < n
       data[0...i].split(encoded_newlines_re, -1)
     end
 
@@ -342,6 +343,7 @@ module Linguist
         k = j + $&.length
         c += 1
       end
+      k = 0 if c < n
       r = data[k..-1].split(encoded_newlines_re, -1)
       r.pop if !no_eol
       r

@@ -47,6 +47,13 @@ class TestBlob < Minitest::Test
     assert_equal 474, sample_blob_memory("Emacs Lisp/ess-julia.el").lines.length
   end
 
+  def test_first_and_last_lines_without_trailing_newline
+    assert_equal ["only"], Blob.new("f.txt", "only").first_lines(5)
+    assert_equal ["only"], Blob.new("f.txt", "only").last_lines(5)
+    assert_equal ["a", "b"], Blob.new("f.txt", "a\nb").first_lines(5)
+    assert_equal ["x", "y", "z"], Blob.new("f.txt", "x\ny\nz").last_lines(5)
+  end
+
   def test_size
     assert_equal 15, sample_blob_memory("Ruby/foo.rb").size
   end
