@@ -104,6 +104,14 @@ class TestStrategies < Minitest::Test
     assert_modeline nil, sample_blob("C++/runtime-compiler.cc")
   end
 
+  def test_modeline_strategy_single_line_without_trailing_newline
+    assert_modeline Language["Ruby"], Linguist::Blob.new("script", "# vim: set ft=ruby:")
+  end
+
+  def test_xml_single_line_without_trailing_newline
+    assert_equal [Language["XML"]], Linguist::Strategy::XML.call(Linguist::Blob.new("data.unknown", "<?xml version=\"1.0\"?><a/>"))
+  end
+
   def test_modeline_languages
     assert_equal Language["Ruby"], fixture_blob("Data/Modelines/ruby").language
     assert_equal Language["Ruby"], fixture_blob("Data/Modelines/ruby2").language
