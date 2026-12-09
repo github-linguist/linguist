@@ -30,14 +30,14 @@ Accordingly, we highly recommend you install a version of Ruby using Homebrew, `
 Linguist uses [`charlock_holmes`](https://github.com/brianmario/charlock_holmes) for character encoding and [`rugged`](https://github.com/libgit2/rugged) for libgit2 bindings for Ruby.
 These components have their own dependencies.
 
-1. charlock_holmes
-    * cmake
-    * pkg-config
-    * [ICU](http://site.icu-project.org/)
+1. `charlock_holmes`
+    * [CMake](https://cmake.org/)
+    * [pkg-config](https://wiki.freedesktop.org/Software/pkg-config/)
+    * [ICU](https://icu.unicode.org/)
     * [zlib](https://zlib.net/)
-2. rugged
-    * [libcurl](https://curl.haxx.se/libcurl/)
-    * [OpenSSL](https://www.openssl.org)
+2. `rugged`
+    * [libcurl](https://curl.se/libcurl/)
+    * [OpenSSL](https://www.openssl.org/)
 
 You may need to install missing dependencies before you can install Linguist.
 For example, on macOS with [Homebrew](http://brew.sh/):

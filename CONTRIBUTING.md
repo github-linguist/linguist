@@ -60,10 +60,10 @@ Linguist is a Ruby library so you will need a recent version of Ruby installed.
 There are known problems with the macOS/XCode supplied version of Ruby that causes problems installing some of the dependencies.
 Accordingly, we highly recommend you install a version of Ruby using Homebrew, `rbenv`, `rvm`, `ruby-build`, `asdf` or other packaging system, before attempting to install Linguist and the dependencies.
 
-Linguist uses the [`charlock_holmes`](https://github.com/brianmario/charlock_holmes) character encoding detection library which in turn uses [ICU](http://site.icu-project.org/), and the libgit2 bindings for Ruby provided by [`rugged`](https://github.com/libgit2/rugged).
+Linguist uses the [`charlock_holmes`](https://github.com/brianmario/charlock_holmes) character encoding detection library which in turn uses [ICU](https://icu.unicode.org/), and the libgit2 bindings for Ruby provided by [`rugged`](https://github.com/libgit2/rugged).
 [Bundler](https://bundler.io/) v1.10.0 or newer is required for installing the Ruby gem dependencies.
-[Docker](https://www.docker.com/) is also required when adding or updating grammars.
-These components have their own dependencies - `icu4c`, and `cmake` and `pkg-config` respectively - which you may need to install before you can install Linguist.
+[Colima](https://colima.run/) and the [Docker CLI](https://www.docker.com/products/cli/) are also required when adding or updating grammars.
+These components have their own dependencies - `lima`, `qemu`, `icu4c`, and `cmake` and `pkg-config` respectively - which you may need to install before you can install Linguist.
 
 On macOS with [Homebrew](http://brew.sh/) the instructions below under Getting started will install these dependencies for you.
 

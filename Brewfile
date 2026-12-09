@@ -1,4 +1,6 @@
 brew "cmake"
 brew "pkg-config"
 brew "icu4c"
-cask "docker"
+brew "docker"
+brew "docker-credential-helper"
+brew "colima", restart_service: true
