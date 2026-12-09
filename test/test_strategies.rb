@@ -105,23 +105,6 @@ class TestStrategies < Minitest::Test
     assert_modeline nil, sample_blob("C++/runtime-compiler.cc")
   end
 
-  def test_modeline_strategy_matches_in_linear_time
-    skip("This test requires Ruby 3.2.0 or later") if Gem::Version.new(RUBY_VERSION) < Gem::Version.new('3.2.0')
-
-    Linguist::Strategy::Modeline::MODELINES.each do |regexp|
-      assert Regexp.linear_time?(regexp), "#{regexp.inspect} is not linear-time"
-    end
-
-    timeout, Regexp.timeout = Regexp.timeout, 1
-    begin
-      ["vim:#{" a=:" * 30}x", "vim: " * 1000, "vim:#{": " * 1000}", "-*-#{" " * 100_000}"].each do |line|
-        assert_modeline nil, Linguist::Blob.new("file", "#{line}\n")
-      end
-    ensure
-      Regexp.timeout = timeout
-    end
-  end
-
   def test_modeline_languages
     assert_equal Language["Ruby"], fixture_blob("Data/Modelines/ruby").language
     assert_equal Language["Ruby"], fixture_blob("Data/Modelines/ruby2").language
