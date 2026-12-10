@@ -1,6 +1,7 @@
 #!/bin/sh
 # shellcheck disable=SC2006,SC2021
 set -e
+export GIT_TERMINAL_PROMPT=0
 
 usage="${0##*/} [-q|--quiet] [--replace submodule] url"
 unset replace quiet
@@ -83,10 +84,6 @@ for cmd in docker git sed ruby bundle; do
 	}
 done
 
-# Make sure Docker's running
-log 'Checking Docker is installed and running'
-docker ps >/dev/null
-
 # Make sure we're running from checkout directory
 root=`git rev-parse --git-dir`
 root="${root%/.git}"
@@ -98,33 +95,54 @@ fi
 
 # Ensure the given URL is an HTTPS link
 url=`script/normalise-url --protocol=https "$1"`
-
-# Make sure it's not already registered
 path="vendor/grammars/${url##*/}"
 path="${path%.git}"
-if [ -e "$path" ] && [ -z "$replace" ]; then
-	warn "Submodule '$path' already exists. Did you forget the '--replace' option?"
-	warn "Run '$0 --help' for invocation advice"
-	exit 1
-fi
 
-# Remove the old submodule if we're `--replace`ing one
+# Resolve the submodule being replaced before running slower checks
 if [ "$replace" ]; then
-
+	replace_arg=$replace
 	# Normalise submodule reference
 	replace=`printf %s "$replace" \
 		| tr '[A-Z]' '[a-z]' \
-		| sed 's/^\(.*\/\)\{0,1\}vendor\///; s/^grammars\///'`
-	replace=`git config --list \
+		| sed 's/^\(.*\/\)\{0,1\}vendor\///; s/^grammars\///; s/\/$//'`
+	replace=`git config --file .gitmodules --list \
 		| grep -Fi -m1 "submodule.vendor/grammars/$replace.url=" \
 		| sed 's/\.url=.*//; s/^submodule\.//' || :`
 	[ "$replace" ] || {
-		warn "Submodule '$replace' does not exist. Aborting."
+		warn "Submodule '$replace_arg' does not exist. Aborting."
 		exit 1
 	}
+fi
 
+# Make sure it's not already registered
+existing=`git config --file .gitmodules --list \
+	| grep -Fi -m1 "submodule.$path.url=" \
+	| sed 's/\.url=.*//; s/^submodule\.//' || :`
+if [ "$existing" ] || [ -e "$path" ]; then
+	if [ -z "$replace" ]; then
+		warn "Submodule '${existing:-$path}' already exists. Did you forget the '--replace' option?"
+		warn "Run '$0 --help' for invocation advice"
+		exit 1
+	elif [ "${existing:-$path}" != "$replace" ]; then
+		warn "Submodule '${existing:-$path}' already exists and is not '$replace'. Aborting."
+		exit 1
+	fi
+fi
+
+# Make sure Docker's running
+log 'Checking Docker is installed and running'
+docker ps >/dev/null
+
+# Verify the remote repository is reachable before modifying the repo
+log "Verifying repository URL: $url"
+git ls-remote "$url" HEAD >/dev/null
+
+# Remove the old submodule if we're `--replace`ing one
+if [ "$replace" ]; then
 	log "Deregistering submodule: $replace"
-	git submodule deinit "$replace"
+	if git config --get "submodule.$replace.url" >/dev/null 2>&1; then
+		git submodule deinit "$replace"
+	fi
 	git rm -rf "$replace"
 	rm -rf ".git/modules/$replace"
 	script/grammar-compiler update -f >/dev/null 2>&1
