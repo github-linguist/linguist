@@ -48,13 +48,6 @@ class TestGenerated < Minitest::Test
     generated_loading_data(File.join(samples_path, name), negate)
   end
 
-  def test_moonbit_package_interface
-    generated_without_loading_data("pkg.generated.mbti")
-    generated_sample_without_loading_data("MoonBit/filenames/pkg.generated.mbti")
-    generated_without_loading_data("pkg.mbti", true)
-    generated_without_loading_data("other.generated.mbti", true)
-  end
-
   def test_check_generated
     # Xcode project files
     generated_sample_without_loading_data("Binary/MainMenu.nib")
@@ -282,6 +275,9 @@ class TestGenerated < Minitest::Test
   def test_check_not_generated
     # Jest snapshots (#3579)
     generated_sample_without_loading_data("Jest Snapshot/css.test.tsx.snap", true)
+
+    # MoonBit packages track their public interfaces for API review.
+    generated_sample_without_loading_data("MoonBit/filenames/pkg.generated.mbti", true)
 
     # Yarn lockfiles (#4459)
     generated_sample_without_loading_data("YAML/filenames/yarn.lock", true)
