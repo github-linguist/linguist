@@ -1,5 +1,5 @@
 vim9script noclear
-# Advanced Vim9 Script Example
+# Advanced Vim9 script Example
 # Demonstrates modern Vim9 features for the Linguist repository
 
 # Strict typing and namespace
