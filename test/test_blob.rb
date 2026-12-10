@@ -364,6 +364,14 @@ class TestBlob < Minitest::Test
     end
   end
 
+  def test_xgo_and_go_extensions
+    content = "package main\n"
+    xgo = Blob.new("main.xgo", content).language
+    assert_equal "XGo", xgo.name
+    assert_equal "XGo", xgo.group.name
+    assert_equal "Go", Blob.new("main.go", content).language.name
+  end
+
   def test_minified_files_not_safe_to_highlight
     assert !sample_blob_memory("JavaScript/jquery-1.6.1.min.js").safe_to_colorize?
   end

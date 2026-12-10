@@ -759,6 +759,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **X10:** [x10-lang/x10-highlighting](https://github.com/x10-lang/x10-highlighting)
 - **XC:** [graymalkin/xc.tmbundle](https://github.com/graymalkin/xc.tmbundle)
 - **XCompose:** [samcv/language-xcompose](https://github.com/samcv/language-xcompose)
+- **XGo:** [goplus/xgo-tmLanguage](https://github.com/goplus/xgo-tmLanguage)
 - **XML:** [textmate/xml.tmbundle](https://github.com/textmate/xml.tmbundle)
 - **XML Property List:** [atom/language-property-list](https://github.com/atom/language-property-list)
 - **XPages:** [textmate/xml.tmbundle](https://github.com/textmate/xml.tmbundle)

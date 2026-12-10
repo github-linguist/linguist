@@ -1,0 +1,80 @@
+package storage
+
+import (
+	"bytes"
+	"sort"
+	"strings"
+)
+
+type MemoryEngine struct {
+	data map[string][]byte
+	keys []string
+}
+
+func NewMemoryEngine() *MemoryEngine {
+	return &MemoryEngine{
+		data: map[string][]byte{},
+		keys: []string{},
+	}
+}
+
+func (m *MemoryEngine) Set(key string, value []byte) error {
+	if _, exists := m.data[key]; !exists {
+		idx := sort.SearchStrings(m.keys, key)
+		m.keys = append(m.keys, "")
+		copy(m.keys[idx+1:], m.keys[idx:])
+		m.keys[idx] = key
+	}
+	m.data[key] = bytes.Clone(value)
+	return nil
+}
+
+func (m *MemoryEngine) Get(key string) ([]byte, bool, error) {
+	value, ok := m.data[key]
+	if !ok {
+		return nil, false, nil
+	}
+	return bytes.Clone(value), true, nil
+}
+
+func (m *MemoryEngine) Delete(key string) error {
+	if _, exists := m.data[key]; !exists {
+		return nil
+	}
+	delete(m.data, key)
+	idx := sort.SearchStrings(m.keys, key)
+	if idx < len(m.keys) && m.keys[idx] == key {
+		m.keys = append(m.keys[:idx], m.keys[idx+1:]...)
+	}
+	return nil
+}
+
+func (m *MemoryEngine) Scan(start, end string) ([]Pair, error) {
+	pairs := []Pair{}
+	for _, key := range m.keys {
+		if start != "" && key < start {
+			continue
+		}
+		if end != "" && key >= end {
+			continue
+		}
+		pairs = append(pairs, Pair{
+			Key:   key,
+			Value: bytes.Clone(m.data[key]),
+		})
+	}
+	return pairs, nil
+}
+
+func (m *MemoryEngine) ScanPrefix(prefix string) ([]Pair, error) {
+	pairs := []Pair{}
+	for _, key := range m.keys {
+		if strings.HasPrefix(key, prefix) {
+			pairs = append(pairs, Pair{
+				Key:   key,
+				Value: bytes.Clone(m.data[key]),
+			})
+		}
+	}
+	return pairs, nil
+}
