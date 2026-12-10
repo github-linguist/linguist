@@ -633,6 +633,9 @@ disambiguations:
     and:
       - pattern: '\(\*'
       - pattern: '\*\)$'
+  # Magma closes blocks with "end <keyword>;". Check before MATLAB's function rule.
+  - language: Magma
+    pattern: '^[ \t]*end[ \t]+(?:function|intrinsic|procedure|for|if|while);'
   # Keep comments separate to avoid slow Regexp.union matches on blank lines.
   - language: MATLAB
     pattern: '^\s*%'

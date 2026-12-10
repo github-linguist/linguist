@@ -760,6 +760,7 @@ class TestHeuristics < Minitest::Test
     assert_heuristics({
       "Limbo" => all_fixtures("Limbo", "*.m"),
       "M" => all_fixtures("M", "*.m") - ambiguous,
+      "Magma" => all_fixtures("Magma", "*.m"),
       "MATLAB" => all_fixtures("MATLAB", "*.m") - ambiguous,
       "MUF" => all_fixtures("MUF", "*.m"),
       "Mercury" => all_fixtures("Mercury", "*.m"),
