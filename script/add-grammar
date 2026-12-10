@@ -4,7 +4,7 @@ set -e
 export GIT_TERMINAL_PROMPT=0
 
 usage="${0##*/} [-q|--quiet] [--replace submodule] url"
-unset replace quiet
+unset replace quiet added post_add replace_started replace_was_init
 
 # Print non-essential feedback
 log()([ "$quiet" ] || printf '%s\n' "$@")
@@ -16,6 +16,31 @@ warn()(printf '%s: %s\n' "${0##*/}" "$@")
 bad_invocation(){
 	printf '%s\n' "$usage" >&2
 	exit 2
+}
+
+# Remove a newly added submodule on failure and print recovery hints if needed
+cleanup(){
+	status=$?
+	trap - EXIT INT TERM HUP
+	set +e
+	warn 'An error occurred; cleaning up...'
+	if [ "$added" ]; then
+		git submodule deinit -f "$path" >/dev/null 2>&1 || :
+		git rm -rf "$path" >/dev/null 2>&1 || :
+		rm -rf "$path" ".git/modules/$path"
+	fi
+	if [ "$replace_started" ]; then
+		warn "Submodule '$replace' was already removed. To restore it, run:"
+		warn "  git reset HEAD -- .gitmodules grammars.yml '$replace'"
+		warn "  git checkout -- .gitmodules grammars.yml '$replace'"
+		if [ "$replace_was_init" ]; then
+			warn "  git submodule update --init '$replace'"
+		fi
+	fi
+	if [ "$post_add" ]; then
+		warn 'Check git status for any remaining changes.'
+	fi
+	exit "$status"
 }
 
 
@@ -137,10 +162,17 @@ docker ps >/dev/null
 log "Verifying repository URL: $url"
 git ls-remote "$url" HEAD >/dev/null
 
+trap 'cleanup' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 # Remove the old submodule if we're `--replace`ing one
 if [ "$replace" ]; then
+	replace_started=1
 	log "Deregistering submodule: $replace"
 	if git config --get "submodule.$replace.url" >/dev/null 2>&1; then
+		replace_was_init=1
 		git submodule deinit "$replace"
 	fi
 	git rm -rf "$replace"
@@ -149,7 +181,9 @@ if [ "$replace" ]; then
 fi
 
 log "Registering new submodule: $url"
+added=1
 git submodule add -f "$url" "$path"
+post_add=1
 script/grammar-compiler add "$path"
 
 log 'Caching grammar license'
@@ -159,3 +193,5 @@ log 'Updating grammar documentation in vendor/README.md'
 bundle exec rake samples >/dev/null 2>&1
 script/sort-submodules
 script/list-grammars
+
+trap - EXIT INT TERM HUP
