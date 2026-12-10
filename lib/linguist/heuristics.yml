@@ -844,7 +844,7 @@ disambiguations:
   - language: Proguard
     pattern: '^-(include\b.*\.pro$|keep\b|keepclassmembers\b|keepattributes\b)'
   - language: Prolog
-    pattern: '^[^\[#]+:-'
+    pattern: '^[^\[#]+:-[^\d)]'
   - language: INI
     pattern: 'last_client='
   - language: QMake
