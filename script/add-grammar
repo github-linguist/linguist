@@ -39,16 +39,19 @@ while [ -n "$1" ]; do case $1 in
 
 	# Hide non-essential feedback
 	-q | --quiet)
-		quiet=1
-		break ;;
+		quiet=1 ;;
 
 	# Replace an existing submodule
 	-r* | --replace | --replace=*)
 		case $1 in
-			-r|--replace) replace=$2; shift ;; # -r [module], --replace [module]
+			-r|--replace)
+				[ $# -ge 2 ] || bad_invocation
+				replace=$2
+				shift ;; # -r [module], --replace [module]
 			-r*)          replace=${1#??}   ;; # -r[module]
 			--replace=*)  replace=${1#*=}   ;; # --replace=[module]
-		esac ;;
+		esac
+		[ "$replace" ] || bad_invocation ;;
 
 	# Double-dash: Terminate option parsing
 	--)
@@ -57,7 +60,7 @@ while [ -n "$1" ]; do case $1 in
 
 	# Invalid option: abort
 	--* | -?*)
-		warn 'invalid option: "%s"' "${0##*/}" "$1" >&2
+		warn "invalid option: \"$1\"" >&2
 		bad_invocation ;;
 
 	# Argument not prefixed with a dash
