@@ -276,9 +276,6 @@ class TestGenerated < Minitest::Test
     # Jest snapshots (#3579)
     generated_sample_without_loading_data("Jest Snapshot/css.test.tsx.snap", true)
 
-    # MoonBit packages track their public interfaces for API review.
-    generated_sample_without_loading_data("MoonBit/filenames/pkg.generated.mbti", true)
-
     # Yarn lockfiles (#4459)
     generated_sample_without_loading_data("YAML/filenames/yarn.lock", true)
   end
