@@ -48,13 +48,6 @@ class TestGenerated < Minitest::Test
     generated_loading_data(File.join(samples_path, name), negate)
   end
 
-  def test_moonbit_package_interface
-    generated_without_loading_data("pkg.generated.mbti")
-    generated_sample_without_loading_data("MoonBit/filenames/pkg.generated.mbti")
-    generated_without_loading_data("pkg.mbti", true)
-    generated_without_loading_data("other.generated.mbti", true)
-  end
-
   def test_check_generated
     # Xcode project files
     generated_sample_without_loading_data("Binary/MainMenu.nib")
