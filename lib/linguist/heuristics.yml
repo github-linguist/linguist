@@ -542,6 +542,13 @@ disambiguations:
     - '^\s*(?:constant\s+)?(?:function|native)\s+\w+\s+takes\b'
     - '^\s*end(?:function|globals|loop)\s*$'
     - '^\s*(?:call|set|local|exitwhen)\s+\S'
+- extensions: ['.jsh']
+  rules:
+  - language: Jishi
+    pattern:
+    - '^\s*(?:导入|令|如果|否则如果|否则|循环|当|函数|返回|中断|继续)\s'
+    - '^\s*打印\s*[\(（]'
+  - language: Java
 - extensions: ['.json']
   rules:
   - language: OASv2-json
