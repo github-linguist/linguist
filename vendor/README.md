@@ -73,7 +73,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **BibTeX:** [textmate/latex.tmbundle](https://github.com/textmate/latex.tmbundle)
 - **BibTeX Style:** [zyoshoka/bst.tmLanguage](https://github.com/zyoshoka/bst.tmLanguage)
 - **Bicep:** [azure/bicep](https://github.com/azure/bicep)
-- **Bikeshed:** [tabatkins/bikeshed](https://github.com/tabatkins/bikeshed)
+- **Bikeshed:** [tabatkins/grammars](https://github.com/tabatkins/grammars)
 - **Bison:** [Alhadis/language-grammars](https://github.com/Alhadis/language-grammars)
 - **BitBake:** [yoctoproject/vscode-bitbake](https://github.com/yoctoproject/vscode-bitbake)
 - **Blade:** [jawee/language-blade](https://github.com/jawee/language-blade)
