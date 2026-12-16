@@ -667,7 +667,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **Sweave:** [textmate/sweave.tmbundle](https://github.com/textmate/sweave.tmbundle)
 - **Swift:** [alex-pinkus/tree-sitter-swift](https://github.com/alex-pinkus/tree-sitter-swift) 🐌
 - **SysML:** [Open-MBEE/sysml-v2-textmate](https://github.com/Open-MBEE/sysml-v2-textmate)
-- **SystemVerilog:** [TheClams/SystemVerilog](https://github.com/TheClams/SystemVerilog)
+- **SystemVerilog:** [hankhsu1996/vscode-better-systemverilog-syntax](https://github.com/hankhsu1996/vscode-better-systemverilog-syntax)
 - **TI Program:** [TIny-Hacker/language-ti-basic](https://github.com/TIny-Hacker/language-ti-basic)
 - **TL-Verilog:** [adamint/tlv-vscode](https://github.com/adamint/tlv-vscode)
 - **TLA:** [tlaplus-community/tree-sitter-tlaplus](https://github.com/tlaplus-community/tree-sitter-tlaplus) 🐌
@@ -720,7 +720,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **Valve Data Format:** [Nixinova/NovaGrammars](https://github.com/Nixinova/NovaGrammars)
 - **Velocity Template Language:** [animecyc/AtomLanguageVelocity](https://github.com/animecyc/AtomLanguageVelocity)
 - **Vento:** [ventojs/vscode-vento](https://github.com/ventojs/vscode-vento)
-- **Verilog:** [textmate/verilog.tmbundle](https://github.com/textmate/verilog.tmbundle)
+- **Verilog:** [hankhsu1996/vscode-better-systemverilog-syntax](https://github.com/hankhsu1996/vscode-better-systemverilog-syntax)
 - **Verse:** [simnJS/verse-grammar](https://github.com/simnJS/verse-grammar)
 - **Veryl:** [veryl-lang/veryl](https://github.com/veryl-lang/veryl)
 - **Vespa Schema Definition:** [vespa-engine/vespa](https://github.com/vespa-engine/vespa)
