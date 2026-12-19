@@ -312,6 +312,15 @@ class TestBlob < Minitest::Test
     assert sample_blob("Go/testdata/foo.yml").vendored?
   end
 
+  def test_rattle
+    # Rattle's Rust dialect can contain ordinary Rust code.
+    code = "fn main() {}"
+    rattle = Blob.new("main.rt", code)
+    assert_equal "Rattle", rattle.language.name
+    assert rattle.include_in_language_stats?
+    assert_equal "Rust", Blob.new("main.rs", code).language.name
+  end
+
   def test_language
     # Failures are reasonable in some cases, such as when a file is fully valid in more than one language.
     allowed_failures = {
