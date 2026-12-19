@@ -218,6 +218,7 @@ class TestLanguage < Minitest::Test
       "python3" => "Python",
       "sbcl" => "Common Lisp",
       "sclang" => "SuperCollider",
+      "v" => "V",
       "node" => ["JavaScript", "TypeScript"],
       "nodejs" => "JavaScript",
     }.each do |interpreter, language|
