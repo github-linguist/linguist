@@ -245,6 +245,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_agc_by_heuristics
+    assert_heuristics({
+      "Agentica" => all_fixtures("Agentica", "*.agc"),
+      "Apollo Guidance Computer" => all_fixtures("Apollo Guidance Computer", "*.agc")
+    })
+  end
+
   def test_al_by_heuristics
     assert_heuristics({
       "AL" => all_fixtures("AL", "*.al"),
