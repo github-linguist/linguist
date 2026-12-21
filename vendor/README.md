@@ -30,6 +30,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **Adblock Filter List:** [AdguardTeam/VscodeAdblockSyntax](https://github.com/AdguardTeam/VscodeAdblockSyntax)
 - **Adobe Font Metrics:** [Alhadis/language-fontforge](https://github.com/Alhadis/language-fontforge)
 - **Agda:** [agda/agda-github-syntax-highlighting](https://github.com/agda/agda-github-syntax-highlighting)
+- **Agentica:** [agentica-lang/agc-tmlanguage](https://github.com/agentica-lang/agc-tmlanguage)
 - **Aiken:** [aiken-lang/vscode-aiken](https://github.com/aiken-lang/vscode-aiken)
 - **Aleo:** [ProvableHQ/aleo-linguist](https://github.com/ProvableHQ/aleo-linguist)
 - **Alloy:** [macekond/Alloy.tmbundle](https://github.com/macekond/Alloy.tmbundle)
