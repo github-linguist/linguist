@@ -1,0 +1,205 @@
+# Interned strings: the same bytes become the same String object.
+#
+# ```iyi
+# import std/string_pool::{StringPool}
+#
+# pool = StringPool.new
+# a = pool.get("key")
+# b = pool.get("ke" + "y")
+# a.object_id == b.object_id # => true
+# pool.size                  # => 1
+# pool.get?("other")         # => nil
+# ```
+#
+# A parser that sees the same names over and over (JSON keys, header
+# names, identifiers) can keep one copy of each: `get` answers the pooled
+# string for some bytes, adding a copy the first time. Pooled strings are
+# never removed; the pool and all it holds live as long as the pool does.
+#
+# * `StringPool.new`, then `get` (adds) or `get?` (only looks);
+# * `size` and `empty?`.
+#
+# A pool is not safe to share between tasks: give each its own, or guard
+# one with a `Mutex`. Nothing here fails: the pool grows as needed.
+
+@[Unsafe("strings are interned in a table it allocates and indexes itself, by hashing and comparing bytes read through raw pointers")]
+module std/string_pool
+
+import std/slice::{Bytes}
+# `Slice(UInt8)`, the byte slices `get` and `get?` take.
+pub alias Bytes = Std::Slice::Bytes
+
+# A set of strings in which each distinct byte sequence is held once.
+#
+# ```iyi
+# import std/string_pool::{StringPool}
+#
+# pool = StringPool.new
+# names = ["id", "name", "id"].map { |text| pool.get(text) }
+# names[0].object_id == names[2].object_id # => true
+# pool.size                                # => 2
+# ```
+pub class StringPool
+  # The number of distinct strings in the pool.
+  getter size : Int32
+  # The number of slots in the table, a power of two of at least 8; it
+  # doubles when the pool becomes three-quarters full.
+  getter capacity : Int32
+  @hashes : Pointer(UInt64)
+  @values : Pointer(String)
+
+  # An empty pool with room for at least *initial_capacity* slots, rounded
+  # up to a power of two of at least 8.
+  def initialize(initial_capacity : Int32 = 8)
+    cap = 8
+    while cap < initial_capacity
+      cap *= 2
+    end
+    @capacity = cap
+    @hashes = Pointer(UInt64).malloc(@capacity.to_u64)
+    @values = Pointer(String).malloc(@capacity.to_u64)
+    i = 0
+    while i < @capacity
+      @hashes[i] = 0_u64
+      @values[i] = ""
+      i += 1
+    end
+    @size = 0
+  end
+
+  # Whether the pool holds no strings.
+  def empty? : Bool
+    @size == 0
+  end
+
+  # The pooled string with the bytes of *slice*, added first when there is
+  # none. The pool keeps its own copy, so *slice* may change afterwards.
+  def get(slice : Bytes) : String
+    get(slice.to_unsafe, slice.size)
+  end
+
+  # The pooled string with the bytes of *slice*, or nil when there is none;
+  # never adds.
+  def get?(slice : Bytes) : String?
+    get?(slice.to_unsafe, slice.size)
+  end
+
+  # The pooled string equal to *str*, added (as a copy) first when there is
+  # none. The answer is the same object for every equal *str*.
+  #
+  # ```iyi
+  # import std/string_pool::{StringPool}
+  #
+  # pool = StringPool.new
+  # first = pool.get("x")
+  # pool.get("x").object_id == first.object_id # => true
+  # ```
+  def get(str : String) : String
+    get(str.to_unsafe, str.bytesize)
+  end
+
+  # The pooled string equal to *str*, or nil when there is none; never adds.
+  def get?(str : String) : String?
+    get?(str.to_unsafe, str.bytesize)
+  end
+
+  # The pooled string with the *len* bytes at *str*, added first when there
+  # is none. The bytes are copied; *str* must point at *len* readable bytes.
+  def get(str : Pointer(UInt8), len : Int32) : String
+    h = compute_hash(str, len)
+    if existing = find_entry(h, str, len)
+      return existing
+    end
+
+    if @size >= @capacity // 4 * 3
+      rehash
+    end
+
+    entry = String.new(len) do |buffer|
+      buffer.copy_from(str, len)
+    end
+
+    insert_hash_and_value(h, entry)
+    @size += 1
+    entry
+  end
+
+  # The pooled string with the *len* bytes at *str*, or nil; never adds.
+  def get?(str : Pointer(UInt8), len : Int32) : String?
+    h = compute_hash(str, len)
+    find_entry(h, str, len)
+  end
+
+  # Doubles the table and reinserts every string. `get` calls it when the
+  # pool is three-quarters full; calling it yourself only spends memory.
+  def rehash : Nil
+    old_cap = @capacity
+    old_hashes = @hashes
+    old_values = @values
+
+    @capacity = old_cap * 2
+    @hashes = Pointer(UInt64).malloc(@capacity.to_u64)
+    @values = Pointer(String).malloc(@capacity.to_u64)
+    i = 0
+    while i < @capacity
+      @hashes[i] = 0_u64
+      @values[i] = ""
+      i += 1
+    end
+
+    i = 0
+    while i < old_cap
+      h = old_hashes[i]
+      if h != 0_u64
+        insert_hash_and_value(h, old_values[i])
+      end
+      i += 1
+    end
+  end
+
+  private def find_entry(h : UInt64, str : Pointer(UInt8), len : Int32) : String?
+    mask = (@capacity - 1).to_u64
+    index = (h & mask).to_i32
+    next_probe = 1_u64
+    while (cur_h = @hashes[index]) != 0_u64
+      if cur_h == h && @values[index].bytesize == len
+        match = true
+        v_ptr = @values[index].to_unsafe
+        j = 0
+        while j < len
+          if str[j] != v_ptr[j]
+            match = false
+            break
+          end
+          j += 1
+        end
+        return @values[index] if match
+      end
+      index = ((index.to_u64 + next_probe) & mask).to_i32
+      next_probe += 1_u64
+    end
+    nil
+  end
+
+  private def insert_hash_and_value(h : UInt64, entry : String) : Nil
+    mask = (@capacity - 1).to_u64
+    index = (h & mask).to_i32
+    next_probe = 1_u64
+    while @hashes[index] != 0_u64
+      index = ((index.to_u64 + next_probe) & mask).to_i32
+      next_probe += 1_u64
+    end
+    @hashes[index] = h
+    @values[index] = entry
+  end
+
+  private def compute_hash(str : Pointer(UInt8), len : Int32) : UInt64
+    h = 14695981039346656037_u64
+    i = 0
+    while i < len
+      h = (h ^ str[i].to_u64) &* 1099511628211_u64
+      i += 1
+    end
+    h | 0x8000000000000000_u64
+  end
+end

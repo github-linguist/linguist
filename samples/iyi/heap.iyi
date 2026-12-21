@@ -1,0 +1,125 @@
+# A binary heap over `Comparable`: a priority queue that always hands out
+# its smallest element first.
+#
+# ```iyi
+# import std/heap::{Heap}
+#
+# heap = Heap(Int32).new
+# [5, 1, 4, 2].each { |n| heap.push(n) }
+# heap.peek # => 1
+# heap.pop  # => 1
+# heap.pop  # => 2
+# heap.size # => 2
+# ```
+#
+# * `Heap(T).new`, then `push` to add;
+# * `pop` to take the smallest, `peek` to look at it;
+# * `size` and `empty?`.
+#
+# `push` and `pop` keep the smallest element at the root, so
+# `Heap(Int32)` is a min-heap. Empty `pop` and `peek` panic with
+# `pop of an empty heap` and `peek of an empty heap`: check `empty?` first.
+# The order is the trait's `<=>`, the same three-way `Enumerable#sorted`
+# reads. For a max-heap, push values whose `<=>` is reversed (negated
+# numbers, or a struct implementing `Comparable` the other way round).
+# Elements that compare equal come out in no particular order. `push`
+# and `pop` are `O(log n)`, `peek` is `O(1)`.
+
+module std/heap
+
+import std/traits::{Comparable}
+
+# A min-heap of `T`, ordered by `T`'s `Comparable` `<=>`.
+#
+# ```iyi
+# import std/heap::{Heap}
+#
+# words = Heap(String).new
+# words.push("pear")
+# words.push("apple")
+# words.pop # => "apple"
+# ```
+pub class Heap(T)
+  @items : Array(T)
+
+  # An empty heap.
+  def initialize
+    @items = [] of T
+  end
+
+  # The number of elements in the heap.
+  def size : Int32
+    @items.size
+  end
+
+  # Whether the heap has no elements.
+  def empty? : Bool
+    @items.empty?
+  end
+
+  # Adds *value*. `O(log n)`.
+  def push(value : T) : Nil where T : Comparable
+    @items << value
+    sift_up(@items.size - 1)
+  end
+
+  # The smallest element, without removing it. Panics with
+  # `peek of an empty heap` when the heap is empty.
+  def peek : T where T : Comparable
+    raise "peek of an empty heap" if empty?
+    @items[0]
+  end
+
+  # Removes and answers the smallest element. Panics with
+  # `pop of an empty heap` when the heap is empty.
+  #
+  # ```iyi
+  # import std/heap::{Heap}
+  #
+  # heap = Heap(Int32).new
+  # heap.push(3)
+  # heap.push(-1)
+  # heap.pop    # => -1
+  # heap.pop    # => 3
+  # heap.empty? # => true
+  # ```
+  def pop : T where T : Comparable
+    raise "pop of an empty heap" if empty?
+    n = @items.size
+    top = @items[0]
+    last = @items[n - 1]
+    @items.pop
+    if @items.size > 0
+      @items[0] = last
+      sift_down(0)
+    end
+    top
+  end
+
+  private def sift_up(i : Int32) : Nil
+    while i > 0
+      p = (i - 1) // 2
+      break unless (@items[i] <=> @items[p]) < 0
+      tmp = @items[i]
+      @items[i] = @items[p]
+      @items[p] = tmp
+      i = p
+    end
+  end
+
+  private def sift_down(i : Int32) : Nil
+    n = @items.size
+    while true
+      left = i * 2 + 1
+      right = left + 1
+      smallest = i
+      smallest = left if left < n && (@items[left] <=> @items[smallest]) < 0
+      smallest = right if right < n && (@items[right] <=> @items[smallest]) < 0
+      break if smallest == i
+      tmp = @items[i]
+      @items[i] = @items[smallest]
+      @items[smallest] = tmp
+      i = smallest
+    end
+  end
+end
