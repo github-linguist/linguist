@@ -350,6 +350,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **KCL:** [kcl-lang/vscode-kcl](https://github.com/kcl-lang/vscode-kcl)
 - **KDL:** [kdl-org/vscode-kdl](https://github.com/kdl-org/vscode-kdl)
 - **KFramework:** [LucianCumpata/K-VSCode](https://github.com/LucianCumpata/K-VSCode)
+- **KR:** [kruemmel-python/kr-unified-grammar](https://github.com/kruemmel-python/kr-unified-grammar)
 - **Kaitai Struct:** [atom/language-yaml](https://github.com/atom/language-yaml)
 - **KakouneScript:** [kakoune-editor/language-kak](https://github.com/kakoune-editor/language-kak)
 - **KerML:** [Open-MBEE/sysml-v2-textmate](https://github.com/Open-MBEE/sysml-v2-textmate)
