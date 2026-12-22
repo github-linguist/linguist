@@ -1,0 +1,30 @@
+// Validate a parcel manifest before assigning sorting batches.
+// Negative status codes must never become array indices.
+fn checked_total(accepted: i32, rejected: i32) -> i32 {
+    if accepted < 0 || rejected < 0 || accepted > 1000000 - rejected {
+        return -1;
+    }
+    accepted + rejected
+}
+
+func batchCount(total int) int {
+    if total < 1 {
+        return 0
+    }
+    return (total + 63) / 64
+}
+
+int required_batches(int accepted, int rejected) {
+    int total = checked_total(accepted, rejected);
+    if (total < 0) {
+        return -1;
+    }
+    return batchCount(total);
+}
+
+int main() {
+    if (required_batches(62, 2) != 1) return 1;
+    if (required_batches(63, 2) != 2) return 2;
+    if (required_batches(-1, 0) != -1) return 3;
+    return 0;
+}
