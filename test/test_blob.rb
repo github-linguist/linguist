@@ -312,6 +312,40 @@ class TestBlob < Minitest::Test
     assert sample_blob("Go/testdata/foo.yml").vendored?
   end
 
+  def test_rattle
+    # Rattle marks its files with its own inner attributes, and uses contract
+    # clauses that have no Rust equivalent.
+    dialect = Blob.new("main.rt", "#![dialect(Rust)]\nfn main() {}\n")
+    assert_equal "Rattle", dialect.language.name
+    assert dialect.include_in_language_stats?
+
+    contract = Blob.new("clamp.rt", <<~RATTLE)
+      fn clamp(x: i32, lo: i32, hi: i32) -> i32
+          requires lo <= hi
+          ensures result >= lo
+      {
+          x
+      }
+    RATTLE
+    assert_equal "Rattle", contract.language.name
+
+    # .rt is shared with other formats, so Rust sources, React Templates markup
+    # and raytracer scenes stay unclassified instead of becoming Rattle.
+    refute_equal "Rattle", Blob.new("main.rt", "fn main() {}\n").language&.name
+    refute_equal "Rattle", Blob.new("view.rt", "<div class=\"fiddle\"></div>\n").language&.name
+    refute_equal "Rattle", Blob.new("scene.rt", "C 0,3,-25 0,0,1 70\n").language&.name
+
+    # Rust positions that merely contain a clause keyword are not contracts.
+    refute_equal "Rattle", Blob.new("match.rt", "fn f(e: E) {\n    match e {\n        ghost => {}\n    }\n}\n").language&.name
+    refute_equal "Rattle", Blob.new("assign.rt", "fn f(mut spec: S) {\n    spec = S::default();\n}\n").language&.name
+
+    # A shebang still wins over the extension.
+    assert_equal "Shell", Blob.new("cube.rt", "#!/bin/sh\nmged -c cube.g\n").language.name
+
+    # Rust detection is unaffected.
+    assert_equal "Rust", Blob.new("main.rs", "fn main() {}\n").language.name
+  end
+
   def test_language
     # Failures are reasonable in some cases, such as when a file is fully valid in more than one language.
     allowed_failures = {
