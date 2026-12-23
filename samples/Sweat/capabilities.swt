@@ -1,0 +1,86 @@
+module capabilities.main
+
+use std.env (args)
+use std.fs (read_to_string)
+use std.io (println, eprintln)
+use std.proc (exit)
+use std.time (now_unix_ms)
+
+effect Files {
+  fn read(path: String) -> Result[String, IoError]
+}
+
+effect Clock {
+  fn now() -> U64
+}
+
+// The report can request exactly these two services. Only the outermost
+// handlers need permission to access the filesystem and the system clock.
+fn report(path: String) Files, Clock fails IoError -> String {
+  let content = (perform Files.read(path))?
+  let timestamp = perform Clock.now()
+  let size = content.len()
+  "{timestamp} {path} {size} bytes"
+}
+
+fn inspect_file(path: String) io -> Result[String, IoError] {
+  handle {
+    handle {
+      report(path)
+    } with Files {
+      fn read(name, resume) {
+        resume(read_to_string(name))
+      }
+    }
+  } with Clock {
+    fn now(resume) {
+      resume(now_unix_ms())
+    }
+  }
+}
+
+fn main() io -> Unit {
+  let argv = args()
+  if argv.len() != 2usize {
+    eprintln("usage: capabilities FILE")
+    exit(2)
+  }
+  match inspect_file(argv[1]) {
+    .ok(line) { println(line) }
+    .err(err) {
+      eprintln(err.message)
+      exit(1)
+    }
+  }
+}
+
+fn fixture(path: String) -> Result[String, IoError] {
+  handle {
+    handle {
+      report(path)
+    } with Files {
+      fn read(name, resume) {
+        let value: Result[String, IoError] = if name == "notes" {
+          Result.ok("one\ntwo\n")
+        } else {
+          Result.err(IoError(code: 2, message: "missing fixture"))
+        }
+        resume(value)
+      }
+    }
+  } with Clock {
+    fn now(resume) { resume(1234u64) }
+  }
+}
+
+test "deterministic report" {
+  let result = fixture("notes") else ""
+  assert result == "1234 notes 8 bytes"
+}
+
+test "read failure reaches the caller" {
+  match fixture("absent") {
+    .ok(_) { assert false }
+    .err(err) { assert err.code == 2 }
+  }
+}
