@@ -1,0 +1,43 @@
+namespace image
+
+priv const BMP_V4_HEADER_BYTES: u32 = 108
+priv const BMP_DEFAULT_RESOLUTION: u32 = 2835
+
+/// Encodes an RGBA8 frame as a bottom-up 32-bit BI_BITFIELDS BMP with a BITMAPV4HEADER whose
+/// explicit BGRA masks keep RGB hidden under alpha 0. Rejects a source whose byte count is not
+/// exactly four bytes per pixel; a 32-bit row needs no padding.
+pub fn bmp_encode(source: view Image) -> Vec<u8> fails { Error } {
+    let w = source.w
+    let h = source.h
+    let offset = 14 + BMP_V4_HEADER_BYTES.to_u64()
+    let image_bytes = source_bytes(source, MAX_RASTER_PIXELS)?
+    let file_bytes = offset + image_bytes
+    let out: Vec<u8> = Vec.filled(file_bytes, 0)
+    let dst = out.slice_mut(0, offset)
+    dst[0] = 'B'
+    dst[1] = 'M'
+    std.bytes.store_u32_le_slice(mut dst, 2, file_bytes.to_u32())
+    std.bytes.store_u32_le_slice(mut dst, 10, offset.to_u32())
+    std.bytes.store_u32_le_slice(mut dst, 14, BMP_V4_HEADER_BYTES)
+    std.bytes.store_u32_le_slice(mut dst, 18, w)
+    std.bytes.store_u32_le_slice(mut dst, 22, h)
+    std.bytes.store_u16_le_slice(mut dst, 26, 1)
+    std.bytes.store_u16_le_slice(mut dst, 28, 32)
+    std.bytes.store_u32_le_slice(mut dst, 30, 3)
+    std.bytes.store_u32_le_slice(mut dst, 34, image_bytes.to_u32())
+    std.bytes.store_u32_le_slice(mut dst, 38, BMP_DEFAULT_RESOLUTION)
+    std.bytes.store_u32_le_slice(mut dst, 42, BMP_DEFAULT_RESOLUTION)
+    std.bytes.store_u32_le_slice(mut dst, 54, 0x00ff_0000)
+    std.bytes.store_u32_le_slice(mut dst, 58, 0x0000_ff00)
+    std.bytes.store_u32_le_slice(mut dst, 62, 0x0000_00ff)
+    std.bytes.store_u32_le_slice(mut dst, 66, 0xff00_0000)
+    std.bytes.store_u32_le_slice(mut dst, 70, 0x7352_4742)
+    let row_bytes = w.to_u64() * 4
+    for row in 0..h.to_u64() {
+        let source_row = (h.to_u64() - 1 - row) * row_bytes
+        let target_row = offset + row * row_bytes
+        let target = out.slice_mut(target_row, target_row + row_bytes)
+        bmp_swap_rb(source.pixels.view_of()[source_row..source_row + row_bytes], mut target, false)
+    }
+    out
+}

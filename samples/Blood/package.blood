@@ -1,0 +1,13 @@
+/// EasyRacer: 15 standalone structured-concurrency scenarios against an HTTP scenario server.
+///
+/// Each file under `src/scenario1.blood`..`src/scenario15.blood` follows EasyRacer's isolation
+/// rules: scenarios share only URL assembly (`easyracer.url`), the CLI entry point, and the
+/// library-configured `http.Client` / `http.ClientReactorConfig`.
+Package {
+    name: "easyracer"
+    src: "src"
+    entry: "easyracer.main"
+    deps: [
+        Dep { name: "http", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}
