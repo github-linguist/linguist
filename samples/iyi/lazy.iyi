@@ -1,0 +1,129 @@
+# A value worked out the first time it is asked for, and kept: the cache
+# behind std's decoded tables.
+#
+# ```iyi
+# import std/lazy::{Lazy}
+#
+# table = Lazy(Int32).new
+# table.get { 6 * 7 } # => 42
+# table.get { 0 }     # => 42
+# ```
+#
+# * `Lazy(T)`: the holder; `get` builds the value on the first call and
+#   answers the kept one after that.
+# * `LazyBuilds.count`: how many builds have run in the program.
+#
+# A `Lazy` usually lives in a class variable so the table is built at its
+# first use rather than when the program starts, as a constant would be.
+# Two tasks that both find it empty may both build; one result is kept and
+# each answers its own, so a builder must answer the same value every time
+# and change nothing else. Nothing here fails or panics, except what the
+# block itself does.
+
+@[Unsafe("the mark is read and claimed by atomic loads, stores and exchanges on the struct's own word")]
+module std/lazy
+
+#     import std/lazy::{Lazy}
+#
+#     @[UnsafeReach("built whole in the shared heap by its first reader (std/lazy) and kept once; then only read")]
+#     @@rows = Lazy(Array(Int32)).new
+#
+#     def self.rows : Array(Int32)
+#       @@rows.get { decode(ROWS) }
+#     end
+#
+# What std's decoded and worked-out tables are kept in: unicode's thirty,
+# MIME's two maps, the digests' round constants and CRC tables, Keccak's,
+# ML-KEM's zetas, Blowfish's initial state and the fixed-base tables of
+# X25519, P-256 and ECDSA. Built at the first call, as their `@@x ||=`
+# caches were. A constant is built at its declaration in every program
+# whose running code may read it (SPEC.md III.5), so a server whose
+# handlers may sign worked out P-256's table before its first line, and
+# a class variable's initializer runs as its module starts in every
+# importer.
+#
+# `get` answers the kept value once one is marked kept. Otherwise it runs
+# the block in the shared heap (`IyiCross.shared`, contract amendment 6b),
+# outside any lock, so a block that decodes a table reaches its own
+# preemption checks and never holds a once a worker waits on
+# (`bench/preempt_audit.py`). The first build to claim the mark stores
+# its value and marks it kept; the mark's release store comes after the
+# value's, and a reader reads the value only after an acquire load of the
+# mark, so nobody sees it half stored. Two callers that both find it
+# unkept both build and answer their own; one of the two is kept. A
+# builder must answer the same value each time and change nothing else.
+#
+# A `Lazy` lives in a class variable, whose struct the calls change in
+# place. It is not `Share` (`get` assigns it), so the class variable is
+# claimed `@[UnsafeReach]` in its module, an `@[Unsafe]` one.
+#
+# `LazyBuilds.count` answers how many builds have run in the program so
+# far, every `Lazy`'s together: one atomic add on a build, nothing on a
+# read. A program that prints it before its first statement shows by
+# identity, not by bytes, whether anything built a table before it ran
+# (`bench/std_lazy_tables_exercise.sh`).
+
+# A slot holding a value of type *T* that is built on first use.
+#
+# ```iyi
+# import std/lazy::{Lazy}
+#
+# squares = Lazy(Array(Int32)).new
+# squares.get { [1, 2, 3, 4].map { |i| i * i } } # => [1, 4, 9, 16]
+# ```
+pub struct Lazy(T)
+  # 0 unkept, 1 claimed by a build that is storing, 2 kept. First, so the
+  # word the atomics act on is the struct's own first word.
+  @mark : Int32 = 0
+  @value : T? = nil
+
+  # Answers the kept value, or runs the block, keeps its result and
+  # answers it.
+  #
+  # The block runs at most once per caller and outside any lock; if two
+  # tasks race, both run it and the first to finish is the one kept. The
+  # block must not answer nil: a nil result is never treated as kept.
+  #
+  # ```iyi
+  # import std/lazy::{Lazy}
+  #
+  # name = Lazy(String).new
+  # name.get { "first" }  # => "first"
+  # name.get { "second" } # => "first"
+  # ```
+  def get(& : -> T) : T
+    if IyiAtomic.load(pointerof(@mark), :acquire, false) == 2
+      kept = @value
+      return kept unless kept.is_a?(Nil)
+    end
+    built = IyiCross.shared { yield }
+    Builds.add
+    if IyiAtomic.cmpxchg(pointerof(@mark), 0, 1, :acquire, :monotonic)[1]
+      @value = built
+      IyiAtomic.store(pointerof(@mark), 2, :release, false)
+    end
+    built
+  end
+end
+
+# Counts the builds every `Lazy` in the program has run.
+pub struct LazyBuilds
+  # How many builds have run, every `Lazy`'s, losers of a race included.
+  def self.count : UInt64
+    Builds.count
+  end
+end
+
+# The count, which only `Lazy#get` adds to.
+struct Builds
+  @@count : Atomic(UInt64) = Atomic(UInt64).new(0_u64)
+
+  def self.count : UInt64
+    @@count.get
+  end
+
+  def self.add : Nil
+    @@count.add(1_u64)
+    nil
+  end
+end

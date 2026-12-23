@@ -793,6 +793,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **fish:** [l15n/fish-tmbundle](https://github.com/l15n/fish-tmbundle)
 - **hoon:** [pkova/hoon-grammar](https://github.com/pkova/hoon-grammar)
 - **iCalendar:** [kimsey0/iCalendar-sublime](https://github.com/kimsey0/iCalendar-sublime)
+- **iyi:** [iyilang/iyi-grammar](https://github.com/iyilang/iyi-grammar)
 - **jq:** [wader/language-jq](https://github.com/wader/language-jq)
 - **kvlang:** [p0lygun/kivy-language-grammer](https://github.com/p0lygun/kivy-language-grammer)
 - **lsFusion:** [lsfusion/lsfusion-grammar](https://github.com/lsfusion/lsfusion-grammar)
