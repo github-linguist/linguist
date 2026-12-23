@@ -321,6 +321,8 @@ disambiguations:
     - '^[ \t]*clone[ \t]+(?:import[ \t]+|include[ \t]+|export[ \t]+)?\w'
     - '^[ \t]*(?:op|pred|type)[ \t]+[\w(''\["][^;{}\n]*\.[ \t]*$'
     - '^[ \t]*module[ \t]+type[ \t]+\w+[^;\n]*='
+  - language: Enchant
+    pattern: '^\((?:ns|def(?:n-?|macro|once|protocol|record|server|test)?)[ \t]+[\w^*]'
   - language: eC
 - extensions: ['.ecl']
   rules:

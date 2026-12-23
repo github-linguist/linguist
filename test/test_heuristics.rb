@@ -462,7 +462,8 @@ class TestHeuristics < Minitest::Test
   def test_ec_by_heuristics
     assert_heuristics({
       "EasyCrypt" => all_fixtures("EasyCrypt", "*.ec"),
-      "eC" => all_fixtures("eC", "*.ec")
+      "eC" => all_fixtures("eC", "*.ec"),
+      "Enchant" => all_fixtures("Enchant", "*.ec")
     })
   end
 

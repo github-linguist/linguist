@@ -202,6 +202,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **Elvish Transcript:** [elves/elvish](https://github.com/elves/elvish)
 - **Emacs Lisp:** [Alhadis/language-emacs-lisp](https://github.com/Alhadis/language-emacs-lisp)
 - **EmberScript:** [atom/language-coffee-script](https://github.com/atom/language-coffee-script)
+- **Enchant:** [atom/language-clojure](https://github.com/atom/language-clojure)
 - **Erlang:** [erlang-ls/grammar](https://github.com/erlang-ls/grammar)
 - **Euphoria:** [OpenEuphoria/vscode-euphoria](https://github.com/OpenEuphoria/vscode-euphoria)
 - **F#:** [ionide/ionide-fsgrammar](https://github.com/ionide/ionide-fsgrammar)
