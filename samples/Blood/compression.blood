@@ -1,0 +1,73 @@
+/// gRPC message encodings and `grpc-accept-encoding` / `grpc-encoding` negotiation.
+namespace grpc;
+
+@derive(Copy, Eq, Ord, Hash, Show)
+pub enum Compression {
+    Identity,
+    Gzip,
+}
+
+/// Encodings advertised by a peer in `grpc-accept-encoding` (`identity` is always accepted).
+@derive(Copy, Eq, Show)
+pub enum AcceptedEncodings {
+    IdentityOnly,
+    IdentityOrGzip,
+}
+
+pub fn Compression.wire_name(c: Compression) -> str {
+    match c {
+        .Identity => "identity",
+        .Gzip => "gzip",
+    }
+}
+
+pub fn Compression.from_wire(raw: [u8]) -> Option<Compression> {
+    match http.h2.grpc_encoding(raw) {
+        .Identity => .Some(.Identity), .Gzip => .Some(.Gzip), .Unsupported => .None,
+    }
+}
+
+pub fn accept_encoding_wire() -> str { "identity,gzip" }
+
+/// Whether a comma-separated `grpc-accept-encoding` value lists `gzip`.
+priv fn accepts_gzip_value(value: [u8]) -> bool { http.h2.grpc_accepts_gzip(value) }
+
+/// Whether any `grpc-accept-encoding` field lists `gzip` as a comma-separated token.
+pub fn peer_accepts_gzip(fields: Vec<http.H2Field>) -> bool {
+    for f in fields {
+        if f.named("grpc-accept-encoding") && accepts_gzip_value(f.value.view_of()) {
+            return true
+        }
+    }
+    false
+}
+
+/// Picks `preferred` when the peer's accept-encoding policy allows it; identity remains
+/// the passthrough fallback.
+pub fn negotiate_accepts(preferred: Compression, accepted: AcceptedEncodings) -> Compression {
+    if preferred is .Gzip && accepted is .IdentityOrGzip { .Gzip } else { .Identity }
+}
+
+/// Picks `preferred` when the peer advertises it; identity always remains available.
+pub fn negotiate_compression(preferred: Compression, peer_fields: Vec<http.H2Field>) -> Compression {
+    let accepted: AcceptedEncodings = if peer_accepts_gzip(peer_fields) { .IdentityOrGzip } else { .IdentityOnly }
+    negotiate_accepts(preferred, accepted)
+}
+
+/// Reads the single `grpc-encoding` field: absent is identity; unknown or malformed
+/// selections fail `Unimplemented` so the caller advertises gzip support, and duplicate
+/// selections fail `Internal`.
+pub fn parse_encoding(fields: Vec<http.H2Field>) -> Compression fails { Status } {
+    let found: u64 = 0
+    let encoding: Compression = .Identity
+    for f in fields {
+        if !f.named("grpc-encoding") { continue }
+        found += 1
+        if found > 1 { fail Status.internal("duplicate grpc-encoding") }
+        match Compression.from_wire(f.value.view_of()) {
+            .Some(c) => encoding = c,
+            .None => fail Status.unimplemented("unsupported grpc-encoding"),
+        }
+    }
+    encoding
+}
