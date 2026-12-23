@@ -1,0 +1,56 @@
+@forbid(unsafe)
+@deny(unused_must_use)
+module digest_worker
+
+use std.io (println)
+use std.pqc (blake3_hex, sha512_hex)
+
+error EmptyPayload
+
+/// A content-addressed job hashed with pure zero-libc BLAKE3 & SHA-512.
+@derive(Debug, Eq, Json)
+struct Job {
+  name: String
+  payload: String
+  priority: U32 = 1u32
+}
+
+impl Job {
+  fn label(ref self) -> String {
+    "{self.name}#p{self.priority}"
+  }
+
+  fn digest(ref self) fails EmptyPayload -> String {
+    if self.payload.is_empty() {
+      fail EmptyPayload
+    }
+    let b3 = blake3_hex(self.payload)
+    let s5 = sha512_hex(self.payload)
+    "{self.label()}:b3={b3.slice(0usize, 16usize)}:sha512={s5.slice(0usize, 16usize)}"
+  }
+}
+
+fn worker(ch: Channel[String], job: Job) async -> Unit {
+  let line = job.digest() else "{job.label()}:empty"
+  ch.send(line)
+}
+
+fn main() async io {
+  let jobs = [
+    Job(name: "config", payload: "sweat-native-zero-libc", priority: 2u32),
+    Job(name: "empty", payload: "")
+  ]
+  let ch = Channel[String](4usize)
+  scope {
+    spawn worker(ch, jobs[0usize])
+    spawn worker(ch, jobs[1usize])
+    var seen: USize = 0usize
+    while seen < 2usize {
+      match ch.recv() {
+        .some(line) { println(line) }
+        .none { break }
+      }
+      seen += 1usize
+    }
+  }
+}

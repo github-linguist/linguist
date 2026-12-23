@@ -664,6 +664,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **SurrealQL:** [surrealdb/surrealql-grammar](https://github.com/surrealdb/surrealql-grammar)
 - **Svelte:** [sebastinez/svelte-atom](https://github.com/sebastinez/svelte-atom)
 - **Sway:** [FuelLabs/sway-vscode-plugin](https://github.com/FuelLabs/sway-vscode-plugin)
+- **Sweat:** [taserob/grammar](https://github.com/taserob/grammar)
 - **Sweave:** [textmate/sweave.tmbundle](https://github.com/textmate/sweave.tmbundle)
 - **Swift:** [alex-pinkus/tree-sitter-swift](https://github.com/alex-pinkus/tree-sitter-swift) 🐌
 - **SysML:** [Open-MBEE/sysml-v2-textmate](https://github.com/Open-MBEE/sysml-v2-textmate)
