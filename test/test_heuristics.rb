@@ -31,6 +31,42 @@ class TestHeuristics < Minitest::Test
     assert_equal [], results
   end
 
+  def heuristics_with(*disambiguations)
+    loader = Class.new(Heuristics)
+    loader.stubs(:load_config).returns('named_patterns' => {}, 'disambiguations' => disambiguations)
+    loader
+  end
+
+  def test_overlapping_extensions_preserve_rule_order
+    loader = heuristics_with(
+      { 'extensions' => ['.test.rb'], 'rules' => [{ 'language' => 'Ruby' }] },
+      { 'extensions' => ['.rb'], 'rules' => [{ 'language' => 'Python' }] }
+    )
+
+    assert_equal [Language['Ruby']], loader.call(Blob.new('example.TEST.RB', 'x'), [])
+    assert_equal [Language['Python']], loader.call(Blob.new('example.rb', 'x'), [])
+    assert_equal [], loader.call(Blob.new('rb', 'x'), [])
+  end
+
+  def test_broader_extension_first_stops_even_when_no_pattern_matches
+    loader = heuristics_with(
+      { 'extensions' => ['.rb'], 'rules' => [{ 'language' => 'Ruby', 'pattern' => 'def' }] },
+      { 'extensions' => ['.test.rb'], 'rules' => [{ 'language' => 'Python' }] }
+    )
+
+    assert_equal [Language['Ruby']], loader.call(Blob.new('example.test.rb', 'def foo'), [])
+    assert_equal [], loader.call(Blob.new('example.test.rb', 'x'), [])
+  end
+
+  def test_shared_suffix_checks_each_heuristic_once
+    loader = heuristics_with(
+      { 'extensions' => ['.foo.rb', '.bar.rb'], 'rules' => [{ 'language' => 'Ruby' }] }
+    )
+    loader.all.first.expects(:matches?).once.returns(false)
+
+    assert_equal [], loader.call(Blob.new('example.rb', 'x'), [])
+  end
+
   def test_symlink_empty
     assert_equal [], Heuristics.call(file_blob("Markdown/symlink.md"), [Language["Markdown"]])
   end

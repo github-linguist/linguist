@@ -21,11 +21,11 @@ module Linguist
       return [] if blob.symlink?
       self.load()
 
-      data = blob.data[0...HEURISTICS_CONSIDER_BYTES]
-
-      @heuristics.each do |heuristic|
-        if heuristic.matches?(blob.name, candidates)
-          return heuristic.call(data)
+      filename = blob.name
+      suffix = filename.downcase.rpartition('.').last
+      @by_suffix.fetch(suffix, []).each do |heuristic|
+        if heuristic.matches?(filename, candidates)
+          return heuristic.call(blob.data[0...HEURISTICS_CONSIDER_BYTES])
         end
       end
 
@@ -50,7 +50,7 @@ module Linguist
       named_patterns = data['named_patterns'].map { |k,v| [k, self.to_regex(v)] }.to_h
       languages = Language.all.to_h { |language| [language.name, language] }
 
-      @heuristics = data['disambiguations'].map do |disambiguation|
+      heuristics = data['disambiguations'].map do |disambiguation|
         exts = disambiguation['extensions']
         rules = disambiguation['rules'].map do |rule|
           names = rule['language']
@@ -59,6 +59,17 @@ module Linguist
         end
         new(exts, rules)
       end
+
+      # Keep configuration order when compound extensions share a suffix.
+      by_suffix = {}
+      heuristics.each do |heuristic|
+        heuristic.extensions.each do |ext|
+          bucket = (by_suffix[ext.rpartition('.').last] ||= [])
+          bucket << heuristic unless bucket.last.equal?(heuristic)
+        end
+      end
+      @by_suffix = by_suffix
+      @heuristics = heuristics
     end
 
     def self.load_config
