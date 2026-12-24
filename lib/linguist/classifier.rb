@@ -1,5 +1,4 @@
 require 'linguist/tokenizer'
-require 'set'
 
 module Linguist
   # Language content classifier.
@@ -364,11 +363,12 @@ module Linguist
     def self.inverse_class_freqs(db)
       icf = Array.new(db['vocabulary'].size, 0)
       db['samples'].each_value do |samples|
-        terms = Set.new
+        # Only the keys matter: count each term once per language.
+        terms = {}
         samples.each do |sample|
-          terms |= sample.keys
+          terms.merge!(sample)
         end
-        terms.each do |idx|
+        terms.each_key do |idx|
           icf[idx] += 1
         end
       end

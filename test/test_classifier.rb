@@ -7,6 +7,19 @@ class TestClassifier < Minitest::Test
     File.read(File.join(samples_path, name))
   end
 
+  def test_inverse_class_freqs_counts_each_term_once_per_language
+    db = {}
+    Classifier.train!(db, "Ruby", %w[shared def def first])
+    Classifier.train!(db, "Ruby", %w[shared def second])
+    Classifier.train!(db, "Python", %w[shared first second])
+    Classifier.finalize_train!(db)
+
+    assert_equal 1.0, db["icf"][db["vocabulary"].fetch("shared")]
+    assert_equal 1.0, db["icf"][db["vocabulary"].fetch("first")]
+    assert_equal 1.0, db["icf"][db["vocabulary"].fetch("second")]
+    assert_equal 1.0 + Math.log(2), db["icf"][db["vocabulary"].fetch("def")]
+  end
+
   def test_classify
     db = {}
     Classifier.train! db, "Ruby", fixture("Ruby/foo.rb")
