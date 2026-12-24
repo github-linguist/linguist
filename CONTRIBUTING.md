@@ -46,7 +46,7 @@ To get started, click this button: [![Open in GitHub Codespaces](https://github.
 ### Using the dev container locally
 
 To open locally in VS Code using a dev container, follow the [Visual Studio Code Dev Containers installation instructions](https://code.visualstudio.com/docs/remote/containers#_installation) to configure dev container support.
-Close the repo and open it in VS Code.
+Clone the repo and open it in VS Code.
 VS Code will automatically offer to run this project in a dev container when the project is opened.
 No additional setup will be required.
 
