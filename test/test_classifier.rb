@@ -7,6 +7,14 @@ class TestClassifier < Minitest::Test
     File.read(File.join(samples_path, name))
   end
 
+  def test_term_frequencies_ignore_unknown_tokens_even_with_a_vocabulary_default
+    vocab = Hash.new(0)
+    vocab["known"] = 0
+
+    counts = Classifier.to_vocabulary_index_termfreq_gaps(vocab, %w[known unknown known])
+    assert_equal({ 0 => 2 }, counts)
+  end
+
   def test_classify
     db = {}
     Classifier.train! db, "Ruby", fixture("Ruby/foo.rb")
