@@ -168,6 +168,19 @@ class TestLanguage < Minitest::Test
     end
   end
 
+  def test_lookups_do_not_grow_language_indexes
+    indexes = %i[@filename_index @extension_index @interpreter_index].map do |name|
+      Language.instance_variable_get(name)
+    end
+    sizes = indexes.map(&:size)
+
+    assert_equal [], Language.find_by_filename('unlisted-filename.rb')
+    assert_equal [], Language.find_by_extension('foo.unlisted-extension')
+    assert_equal [Language['Ruby']], Language.find_by_extension('foo.unlisted-extension.rb')
+    assert_equal [], Language.find_by_interpreter('unlisted-interpreter')
+    assert_equal sizes, indexes.map(&:size)
+  end
+
   def test_find_by_extension
     assert_equal [], Language.find_by_extension('.factor-rc')
     assert_equal [Language['Limbo'], Language['M'], Language['MATLAB'], Language['MUF'], Language['Mercury'], Language['Objective-C'], Language['Wolfram Language']], Language.find_by_extension('foo.m')

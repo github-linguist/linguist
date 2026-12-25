@@ -23,9 +23,9 @@ module Linguist
     @alias_index        = {}
     @language_id_index  = {}
 
-    @extension_index    = Hash.new { |h,k| h[k] = [] }
-    @interpreter_index  = Hash.new { |h,k| h[k] = [] }
-    @filename_index     = Hash.new { |h,k| h[k] = [] }
+    @extension_index    = {}
+    @interpreter_index  = {}
+    @filename_index     = {}
 
 
     # Detect languages by a specific type
@@ -77,15 +77,15 @@ module Linguist
           raise ArgumentError, "Extension is missing a '.': #{extension.inspect}"
         end
 
-        @extension_index[extension.downcase] << language
+        (@extension_index[extension.downcase] ||= []) << language
       end
 
       language.interpreters.each do |interpreter|
-        @interpreter_index[interpreter] << language
+        (@interpreter_index[interpreter] ||= []) << language
       end
 
       language.filenames.each do |filename|
-        @filename_index[filename] << language
+        (@filename_index[filename] ||= []) << language
       end
 
       @language_id_index[language.language_id] = language
@@ -147,7 +147,7 @@ module Linguist
     # Returns all matching Languages or [] if none were found.
     def self.find_by_filename(filename)
       basename = File.basename(filename)
-      @filename_index[basename]
+      @filename_index[basename] || []
     end
 
     # Public: Look up Languages by file extension.
@@ -167,11 +167,12 @@ module Linguist
     # Returns all matching Languages or [] if none were found.
     def self.find_by_extension(filename)
       # find the first extension with language definitions
-      extname = FileBlob.new(filename.downcase).extensions.detect do |e|
-        !@extension_index[e].empty?
+      FileBlob.new(filename.downcase).extensions.each do |extension|
+        languages = @extension_index[extension]
+        return languages if languages && !languages.empty?
       end
 
-      @extension_index[extname]
+      []
     end
 
     # Public: Look up Languages by interpreter.
@@ -185,7 +186,7 @@ module Linguist
     #
     # Returns the matching Language
     def self.find_by_interpreter(interpreter)
-      @interpreter_index[interpreter]
+      @interpreter_index[interpreter] || []
     end
 
     # Public: Look up Languages by its language_id.
