@@ -26,7 +26,7 @@ module Linguist
       # Public: Return true if filename uses a generic extension.
       def self.generic?(filename)
         self.load
-        @generic.any? { |ext| filename.downcase.end_with? ext }
+        filename.downcase.end_with?(*@generic)
       end
 
       @generic = []
