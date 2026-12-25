@@ -65,11 +65,14 @@ module Linguist
     #
     # Returns an Array
     def extensions
-      _, *segments = name.downcase.split(".", -1)
-
-      segments.map.with_index do |segment, index|
-        "." + segments[index..-1].join(".")
+      filename = name.downcase
+      extensions = []
+      offset = 0
+      while (dot = filename.index(".", offset))
+        offset = dot + 1
+        extensions << "." + filename[offset..]
       end
+      extensions
     end
 
     # Public: Is this a symlink?
