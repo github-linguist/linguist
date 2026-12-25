@@ -309,10 +309,9 @@ module Linguist
 
       def self.similarity(a, b)
         sum = 0.0
-        a.each_key do |idx|
-          if b.key? idx
-            sum += a[idx] * b[idx]
-          end
+        a.each do |idx, weight|
+          other = b.fetch(idx, nil)
+          sum += weight * other if other
         end
         sum
       end

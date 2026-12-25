@@ -7,6 +7,16 @@ class TestClassifier < Minitest::Test
     File.read(File.join(samples_path, name))
   end
 
+  def test_similarity_only_counts_shared_terms
+    vector = { 0 => 0.5, 1 => 0.25, 2 => 0.75 }
+    centroid = Hash.new { raise "unexpected lookup of a missing term" }
+    centroid[0] = 0.5
+    centroid[2] = 0.25
+    centroid[3] = 0.5
+
+    assert_equal 0.4375, Classifier.similarity(vector, centroid)
+  end
+
   def test_classify
     db = {}
     Classifier.train! db, "Ruby", fixture("Ruby/foo.rb")
