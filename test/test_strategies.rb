@@ -49,6 +49,12 @@ class TestStrategies < Minitest::Test
     end
   end
 
+  def test_generic_extensions_match_only_the_final_suffix_case_insensitively
+    assert Strategy::Extension.generic?("manual.1")
+    assert Strategy::Extension.generic?("model.v2.STL")
+    refute Strategy::Extension.generic?("model.STL.rb")
+  end
+
   def test_manpage_strategy
     assert_manpage fixture_blob("Data/Manpages/bsdmalloc.3malloc")
     assert_manpage fixture_blob("Data/Manpages/dirent.h.0p")
