@@ -109,6 +109,11 @@ class TestStrategies < Minitest::Test
     assert_modeline Language["Ruby"], Linguist::Blob.new("script", "# vim: set ft=ruby:")
   end
 
+  def test_modeline_strategy_footer_with_crlf
+    lines = ["x = 1"] * 10 + ["# vim: ft=python", "# end", "# of", "# file", ""]
+    assert_modeline Language["Python"], Linguist::Blob.new("script", lines.join("\r\n"))
+  end
+
   def test_xml_single_line_without_trailing_newline
     assert_equal [Language["XML"]], Linguist::Strategy::XML.call(Linguist::Blob.new("data.unknown", "<?xml version=\"1.0\"?><a/>"))
   end
