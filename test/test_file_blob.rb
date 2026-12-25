@@ -21,6 +21,15 @@ class TestFileBlob < Minitest::Test
     assert_equal [".gitignore"], Linguist::FileBlob.new(".gitignore").extensions
     assert_equal [".xml"],  Linguist::FileBlob.new("build.xml").extensions
     assert_equal [".html.erb", ".erb"],  Linguist::FileBlob.new("dotted.dir/index.html.erb").extensions
+    assert_equal [], Linguist::FileBlob.new("dotted.dir/README").extensions
+    assert_equal ["..rb.", ".rb.", "."], Linguist::FileBlob.new("name..RB.").extensions
+    assert_equal [".ü.rb", ".rb"], Linguist::FileBlob.new("café.Ü.RB").extensions
+  end
+
+  def test_extensions_from_binary_paths
+    extensions = Linguist::FileBlob.new("x.\xFF.rb".b).extensions
+    assert_equal [".\xFF.rb".b, ".rb"], extensions
+    assert_equal [Encoding::BINARY, Encoding::UTF_8], extensions.map(&:encoding)
   end
 
   def test_name
