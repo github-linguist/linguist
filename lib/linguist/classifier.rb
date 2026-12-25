@@ -286,10 +286,8 @@ module Linguist
       def self.to_vocabulary_index_termfreq_gaps(vocab, tokens)
         counts = Hash.new(0)
         tokens.each do |key|
-          if vocab.key? key
-            idx = vocab[key]
-            counts[idx] += 1
-          end
+          idx = vocab.fetch(key, nil)
+          counts[idx] += 1 if idx
         end
         counts
       end
