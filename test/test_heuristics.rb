@@ -33,7 +33,10 @@ class TestHeuristics < Minitest::Test
 
   def heuristics_with(*disambiguations)
     loader = Class.new(Heuristics)
-    loader.stubs(:load_config).returns('named_patterns' => {}, 'disambiguations' => disambiguations)
+    loader.stubs(:load_config).returns(
+      'named_patterns' => {},
+      'disambiguations' => disambiguations
+    )
     loader
   end
 
