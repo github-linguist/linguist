@@ -41,10 +41,17 @@ class TestHeuristics < Minitest::Test
   end
 
   def test_overlapping_extensions_preserve_rule_order
-    loader = heuristics_with(
-      { 'extensions' => ['.test.rb'], 'rules' => [{ 'language' => 'Ruby' }] },
-      { 'extensions' => ['.rb'], 'rules' => [{ 'language' => 'Python' }] }
-    )
+    loader = heuristics_with({
+      'extensions' => ['.test.rb'],
+      'rules' => [{
+        'language' => 'Ruby'
+      }]
+    }, {
+      'extensions' => ['.rb'],
+      'rules' => [{
+        'language' => 'Python'
+      }]
+    })
 
     assert_equal [Language['Ruby']], loader.call(Blob.new('example.TEST.RB', 'x'), [])
     assert_equal [Language['Python']], loader.call(Blob.new('example.rb', 'x'), [])
