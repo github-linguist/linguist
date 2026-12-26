@@ -59,10 +59,18 @@ class TestHeuristics < Minitest::Test
   end
 
   def test_broader_extension_first_stops_even_when_no_pattern_matches
-    loader = heuristics_with(
-      { 'extensions' => ['.rb'], 'rules' => [{ 'language' => 'Ruby', 'pattern' => 'def' }] },
-      { 'extensions' => ['.test.rb'], 'rules' => [{ 'language' => 'Python' }] }
-    )
+    loader = heuristics_with({
+      'extensions' => ['.rb'],
+      'rules' => [{
+        'language' => 'Ruby',
+        'pattern' => 'def'
+      }]
+    }, {
+      'extensions' => ['.test.rb'],
+      'rules' => [{
+        'language' => 'Python'
+      }]
+    })
 
     assert_equal [Language['Ruby']], loader.call(Blob.new('example.test.rb', 'def foo'), [])
     assert_equal [], loader.call(Blob.new('example.test.rb', 'x'), [])
