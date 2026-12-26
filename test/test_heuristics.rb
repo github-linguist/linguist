@@ -69,9 +69,12 @@ class TestHeuristics < Minitest::Test
   end
 
   def test_shared_suffix_checks_each_heuristic_once
-    loader = heuristics_with(
-      { 'extensions' => ['.foo.rb', '.bar.rb'], 'rules' => [{ 'language' => 'Ruby' }] }
-    )
+    loader = heuristics_with({
+      'extensions' => ['.foo.rb', '.bar.rb'],
+      'rules' => [{
+        'language' => 'Ruby'
+      }]
+    })
     loader.all.first.expects(:matches?).once.returns(false)
 
     assert_equal [], loader.call(Blob.new('example.rb', 'x'), [])
