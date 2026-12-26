@@ -303,9 +303,12 @@ module Linguist
     end
 
     def encoded_newlines_re
-      @encoded_newlines_re ||= Regexp.union(["\r\n", "\r", "\n"].
-                                              map { |nl| nl.encode(ruby_encoding, "ASCII-8BIT").force_encoding(data.encoding) })
-
+      @encoded_newlines_re ||= begin
+        cr, lf = ["\r", "\n"].map { |nl| nl.encode(ruby_encoding, "ASCII-8BIT").force_encoding(data.encoding) }
+        # Don't match the "\n" of a "\r\n" on its own, or `last_lines` would
+        # count it twice when searching backwards.
+        Regexp.union(cr + lf, cr, /(?<!#{Regexp.escape(cr)})#{Regexp.escape(lf)}/)
+      end
     end
 
     def first_lines(n)
@@ -334,7 +337,7 @@ module Linguist
       no_eol = true
       i, c = data.length, 0
       k = i
-      while c < n && j = data.rindex(encoded_newlines_re, i - 1)
+      while c < n && i > 0 && j = data.rindex(encoded_newlines_re, i - 1)
         if c == 0 && j + $&.length == i
           no_eol = false
           n += 1

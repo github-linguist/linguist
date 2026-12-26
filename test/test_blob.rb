@@ -54,6 +54,19 @@ class TestBlob < Minitest::Test
     assert_equal ["x", "y", "z"], Blob.new("f.txt", "x\ny\nz").last_lines(5)
   end
 
+  def test_last_lines_newline_styles
+    ["\n", "\r\n", "\r"].each do |nl|
+      data = ("1".."10").to_a.join(nl)
+      assert_equal %w[6 7 8 9 10], Blob.new("f.txt", data).last_lines(5), nl.inspect
+      assert_equal %w[6 7 8 9 10], Blob.new("f.txt", data + nl).last_lines(5), nl.inspect
+    end
+    assert_equal 2, fixture_blob_memory("Data/utf16le-windows").last_lines(2).length
+  end
+
+  def test_last_lines_with_leading_blank_line
+    assert_equal ["", "foo"], Blob.new("f.txt", "\nfoo\n").last_lines(5)
+  end
+
   def test_size
     assert_equal 15, sample_blob_memory("Ruby/foo.rb").size
   end
