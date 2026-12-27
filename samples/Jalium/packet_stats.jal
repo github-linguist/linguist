@@ -1,0 +1,17 @@
+// Read length-prefixed packets and report complete packets and payload bytes.
+// A truncated payload returns exit status 65.
+main [packets = 0, payload = 0] = {
+    length = read;
+    length == 256 => {
+        print packets;
+        print payload;
+        0;
+    }
+
+    each i < length {
+        octet = read;
+        octet == 256 => 65;
+    }
+
+    next packets + 1, payload + length;
+}
