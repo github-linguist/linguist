@@ -68,3 +68,32 @@ pub fn advance(mut a: [f32], time: f32, mx: f32, my: f32, mode: i32) {
         let k = i * 6
         let x = a[k]
         let y = a[k+1]
+        let rx = a[k+4]
+        let ry = a[k+5]
+        let spray = i >= BODY
+        let wave = time * 1.45 + rx * 0.018
+        let tx = rx + 9.0 * (time + ry * 0.029).sin()
+        let ty = ry + 10.0 * wave.sin() + 4.0 * (wave * 1.7).cos()
+        if spray {
+            let phase = ((i - BODY) / 8).to_f32() + time
+            tx = tx + 26.0 * phase.sin()
+            ty = ty + 21.0 * phase.cos()
+        }
+        let dx = x - mx
+        let dy = y - my
+        let d = (dx * dx + dy * dy + 64.0).sqrt()
+        let stiffness: f32 = if spray { 7.0 } else { 16.0 }
+        let drag: f32 = if spray { 0.969 } else { 0.961 }
+        let force: f32 = if mode == 2 { -dt * (18.0 + 31.0 / (1.0 + d * d / 48000.0)) }
+            else if mode == 1 {
+                let jitter = (i.to_f32() * 9.21).sin()
+                (745.0 + 275.0 * jitter) / (d * (1.0 + d * d / 21000.0))
+            } else { 0.0 }
+        let vx = a[k+2] * drag + (tx - x) * stiffness * dt + dx * force
+        let vy = a[k+3] * drag + (ty - y) * stiffness * dt + dy * force
+        a[k+2] = vx
+        a[k+3] = vy
+        a[k] = x + vx * dt
+        a[k+1] = y + vy * dt
+    }
+}
