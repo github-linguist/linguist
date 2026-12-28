@@ -1,0 +1,78 @@
+# POORIA sample: a typed route registry with path and query matching.
+# Original source: https://github.com/xpoorib/pooria-language
+# License: MIT (see the POORIA language repository's LICENSE).
+# Minimal router: exact method+path matching with ":param" segments
+# and query-string parameters. match() returns the route index (-1 when
+# nothing matched) and fills the caller's params map in place - route
+# handlers stay strongly typed Func values.
+use Strings.
+use Collections.
+
+type Route { method as Text, path as Text, handler as Func }
+
+type Router { routes as List[Route] }
+
+function new_router() as Router
+  return Router { routes: [] }.
+end
+
+function add(r as Router, method as Text, path as Text, handler as Func) as Void
+  Collections.push(r.routes, Route { method: method, path: path, handler: handler }).
+end
+
+# Match one path pattern (":name" captures). Returns true on match,
+# filling params; false leaves params untouched.
+function match_path(pattern as Text, path as Text, params as Map[Text, Text]) as Bool
+  let pp as List[Any] be Strings.split(pattern, "/").
+  let ap as List[Any] be Strings.split(path, "/").
+  if len(pp) != len(ap) then
+    return false.
+  end
+  let i as Int be 0.
+  while i < len(pp) do
+    let seg as Text be to_text(pp[i]).
+    let val as Text be to_text(ap[i]).
+    if Strings.starts_with(seg, ":") then
+      set params[Strings.slice(seg, 1, Strings.length(seg))] to val.
+    else if seg != val then
+      return false.
+    end
+    set i to i + 1.
+  end
+  return true.
+end
+
+# First matching route for method+target. Query parameters (?a=1&b=2)
+# merge into params. Returns the route index, or -1.
+function match(r as Router, method as Text, target as Text, params as Map[Text, Text]) as Int
+  let qpos as Int be Strings.find(target, "?").
+  let path as Text be target.
+  let query as Text be "".
+  if qpos >= 0 then
+    set path to Strings.slice(target, 0, qpos).
+    set query to Strings.slice(target, qpos + 1, Strings.length(target)).
+  end
+  let i as Int be 0.
+  while i < len(r.routes) do
+    let rt as Route be r.routes[i].
+    if rt.method == method then
+      if match_path(rt.path, path, params) then
+        if query != "" then
+          let pairs as List[Any] be Strings.split(query, "&").
+          let q as Int be 0.
+          while q < len(pairs) do
+            let pair as Text be to_text(pairs[q]).
+            let eq as Int be Strings.find(pair, "=").
+            if eq > 0 then
+              set params[Strings.slice(pair, 0, eq)] to Strings.slice(pair, eq + 1, Strings.length(pair)).
+            end
+            set q to q + 1.
+          end
+        end
+        return i.
+      end
+    end
+    set i to i + 1.
+  end
+  return -1.
+end
