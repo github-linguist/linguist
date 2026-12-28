@@ -814,6 +814,16 @@ disambiguations:
   - language: XML Property List
     pattern: '^\s*(?:<\?xml\s|<!DOCTYPE\s+plist|<plist(?:\s+version\s*=\s*["'']\d+(?:\.\d+)?["''])?\s*>\s*$)'
   - language: OpenStep Property List
+- extensions: ['.plm']
+  rules:
+  - language: PL/M
+    pattern:
+    # Statements at the start of a line: DO; PROCEDURE, DECLARE, with or without a label
+    - '(?i)^[ \t]*(?:[a-z_][\w$]*[ \t]*:\s*)?(?:do[ \t]*;|procedure\b[^{}\n]*(?:;|$)|declare\s+[\w$(])'
+    # Macros: NAME LITERALLY 'text'
+    - '(?i)\bliterally[ \t]*'''
+    # END; or END NAME;
+    - '(?i)^[ \t]*end(?:[ \t]+[a-z_][\w$]*)?[ \t]*;'
 - extensions: ['.plt']
   rules:
   - language: Prolog

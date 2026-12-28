@@ -503,6 +503,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **PEG.js:** [peggyjs/code-peggy-language](https://github.com/peggyjs/code-peggy-language)
 - **PHP:** [tree-sitter/tree-sitter-php](https://github.com/tree-sitter/tree-sitter-php) 🐌
 - **PL/I:** [spgennard/vscode_cobol](https://github.com/spgennard/vscode_cobol)
+- **PL/M:** [begoon/vscode-plm](https://github.com/begoon/vscode-plm)
 - **PLpgSQL:** [textmate/sql.tmbundle](https://github.com/textmate/sql.tmbundle)
 - **POV-Ray SDL:** [c-lipka/language-povray](https://github.com/c-lipka/language-povray)
 - **Pact:** [kadena-io/pact-atom](https://github.com/kadena-io/pact-atom)

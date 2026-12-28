@@ -978,6 +978,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_plm_by_heuristics
+    assert_heuristics({
+      "PL/M" => all_fixtures("PLM", "*.plm"),
+      nil => Dir.glob("#{fixtures_path}/Generic/plm/nil/*")
+    })
+  end
+
   def test_plt_by_heuristics
     assert_heuristics({
       "Prolog" => all_fixtures("Prolog", "*.plt"),
