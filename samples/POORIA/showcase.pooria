@@ -1,0 +1,57 @@
+# POORIA sample: records, closures, modules, loops, and error handling.
+# Original source: https://github.com/xpoorib/pooria-language
+# License: MIT (see the POORIA language repository's LICENSE).
+# POORIA showcase — records, closures, attempt/rescue, modules, loops.
+# Representative sample (used for Linguist submission when usage
+# requirements are met); gated by tests/examples.sh like all examples.
+
+use Math.
+use Strings.
+
+type Counter { count as Int }
+
+function classify(n as Int) as Text
+  if n % 15 == 0 then
+    return "fizzbuzz".
+  else if n % 3 == 0 then
+    return "fizz".
+  else if n % 5 == 0 then
+    return "buzz".
+  end
+  return to_text(n).
+end
+
+let c be Counter { count: 0 }.
+let bump be function() as Int
+  set c.count to c.count + 1.
+  return c.count.
+end.
+print(bump()).
+print(c.count).
+
+for i from 1 to 12 do
+  print(classify(i)).
+end
+
+print(Math.sqrt(2.0)).
+print(Math.floor(3.7)).
+
+attempt
+  let xs be [1, 2, 3].
+  print(xs[10]).
+rescue e as Error
+  print(e.kind).
+  print(e.message).
+end
+
+let words be ["alpha", "beta", "gamma"].
+let total be 0.
+for w in words do
+  set total to total + Strings.length(w).
+end
+print(total).
+
+let m be { "one": 1, "two": 2 }.
+for k in m do
+  print(k).
+end
