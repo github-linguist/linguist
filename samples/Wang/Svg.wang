@@ -1,0 +1,98 @@
+// SVG export for BlackEngine-Charts.
+//
+// The library emits a renderer-agnostic Shape stream; this adapter turns that
+// stream into a standalone .svg file so charts can be eyeballed in a browser,
+// dropped into docs/slides, or diffed in CI — no GPU, no font atlas.
+//
+// Namespace mapping: Charts.Runtime.Export -> this file (ToSvg).
+
+import "Lib.wang" as ch;
+
+fn HexNibble(n: int32) -> string {
+    if (n == 10) { return "a"; }
+    if (n == 11) { return "b"; }
+    if (n == 12) { return "c"; }
+    if (n == 13) { return "d"; }
+    if (n == 14) { return "e"; }
+    if (n == 15) { return "f"; }
+    return ToString(n);
+}
+
+fn HexByte(v: int32) -> string {
+    var x: int32 = v;
+    if (x < 0) { x = 0; }
+    if (x > 255) { x = 255; }
+    return HexNibble(x / 16) + HexNibble(x % 16);
+}
+
+fn Rgb(color: int64) -> string {
+    let r: int32 = ((color / 65536) % 256) as int32;
+    let g: int32 = ((color / 256) % 256) as int32;
+    let b: int32 = (color % 256) as int32;
+    return "#" + HexByte(r) + HexByte(g) + HexByte(b);
+}
+
+fn Alpha(color: int64) -> string {
+    let a: int32 = ((color / 16777216) % 256) as int32;
+    return ch.FormatNumber((a as float64) / 255.0, 3);
+}
+
+fn F(v: float64) -> string {
+    return ch.FormatNumber(v, 2);
+}
+
+fn Escape(text: string) -> string {
+    var out: string = "";
+    var i: int32 = 0;
+    while (i < text.Len()) {
+        let c: string = text.Substr(i, 1);
+        if (c == "&") { out = out + "&amp;"; }
+        else if (c == "<") { out = out + "&lt;"; }
+        else if (c == ">") { out = out + "&gt;"; }
+        else if (c == "\"") { out = out + "&quot;"; }
+        else { out = out + c; }
+        i += 1;
+    }
+    return out;
+}
+
+fn Anchor(align: int32) -> string {
+    if (align == 1) { return "middle"; }
+    if (align == 2) { return "end"; }
+    return "start";
+}
+
+fn Points(pts: List<float64>) -> string {
+    var out: string = "";
+    var i: int32 = 0;
+    while (i + 1 < pts.Len()) {
+        if (i > 0) { out = out + " "; }
+        out = out + F(pts.Get(i)) + "," + F(pts.Get(i + 1));
+        i += 2;
+    }
+    return out;
+}
+
+pub fn ToSvg(c: ch.Chart) -> string {
+    let w: float64 = c.Vp.W;
+    let h: float64 = c.Vp.H;
+    var out: string = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"" + F(w) + "\" height=\"" + F(h) + "\" viewBox=\"0 0 " + F(w) + " " + F(h) + "\">";
+    out = out + "\n<rect x=\"0\" y=\"0\" width=\"" + F(w) + "\" height=\"" + F(h) + "\" fill=\"" + Rgb(c.Style.Bg) + "\"/>";
+    var i: int32 = 0;
+    let total: int32 = ch.ShapeCount(c);
+    while (i < total) {
+        let s: ch.Shape = ch.ShapeAt(c, i);
+        if (s.Kind == ch.SHAPE_RECT) {
+            out = out + "\n<rect x=\"" + F(s.X) + "\" y=\"" + F(s.Y) + "\" width=\"" + F(s.W) + "\" height=\"" + F(s.H) + "\" fill=\"" + Rgb(s.Color) + "\" fill-opacity=\"" + Alpha(s.Color) + "\"/>";
+        } else if (s.Kind == ch.SHAPE_POLYLINE) {
+            out = out + "\n<polyline points=\"" + Points(s.Pts) + "\" fill=\"none\" stroke=\"" + Rgb(s.Color) + "\" stroke-opacity=\"" + Alpha(s.Color) + "\" stroke-width=\"" + F(s.Width) + "\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>";
+        } else if (s.Kind == ch.SHAPE_POLYGON) {
+            out = out + "\n<polygon points=\"" + Points(s.Pts) + "\" fill=\"" + Rgb(s.Color) + "\" fill-opacity=\"" + Alpha(s.Color) + "\" stroke=\"" + Rgb(s.Color) + "\" stroke-width=\"" + F(1.0) + "\" stroke-linejoin=\"round\"/>";
+        } else if (s.Kind == ch.SHAPE_TEXT) {
+            out = out + "\n<text x=\"" + F(s.X) + "\" y=\"" + F(s.Y + s.FontSize) + "\" font-family=\"-apple-system,Segoe UI,Roboto,sans-serif\" font-size=\"" + F(s.FontSize) + "\" fill=\"" + Rgb(s.Color) + "\" text-anchor=\"" + Anchor(s.Align) + "\">" + Escape(s.Text) + "</text>";
+        }
+        i += 1;
+    }
+    out = out + "\n</svg>\n";
+    return out;
+}

@@ -1,0 +1,93 @@
+// wang-stopwatch — millisecond stopwatch, Guava-style chaining.
+//
+// This is a built-in package: `import stopwatch;` needs no wang.toml entry.
+// The clock is the host Time.NowMs() source, so AOT, interpreter
+// and browser all share one API.
+
+pub class Stopwatch {
+    started_at: int64;
+    accumulated: int64;
+    running: bool;
+    last_lap: int64;
+
+    @ReturnsSelf
+    pub fn start() -> Stopwatch {
+        if (!self.running) {
+            // While stopped, started_at is the frozen end of the last run.
+            // Carry only its unclaimed tail, not the time spent paused.
+            let pending = self.started_at - self.last_lap;
+            self.started_at = Time.NowMs();
+            self.last_lap = self.started_at - pending;
+            self.running = true;
+        }
+        return self;
+    }
+
+    @ReturnsSelf
+    pub fn stop() -> Stopwatch {
+        if (self.running) {
+            let now = Time.NowMs();
+            self.accumulated += now - self.started_at;
+            self.started_at = now;
+            self.running = false;
+        }
+        return self;
+    }
+
+    @ReturnsSelf
+    pub fn reset() -> Stopwatch {
+        self.started_at = 0;
+        self.accumulated = 0;
+        self.last_lap = 0;
+        self.running = false;
+        return self;
+    }
+
+    @ReturnsSelf
+    pub fn restart() -> Stopwatch {
+        self.reset();
+        self.start();
+        return self;
+    }
+
+    pub fn elapsed_ms() -> int64 {
+        if (self.running) {
+            return self.accumulated + Time.NowMs() - self.started_at;
+        }
+        return self.accumulated;
+    }
+
+    pub fn elapsed_seconds() -> int64 {
+        return self.elapsed_ms() / 1000;
+    }
+
+    pub fn elapsed_float_seconds() -> float64 {
+        return int64_to_float(self.elapsed_ms()) / 1000.0;
+    }
+
+    pub fn lap_ms() -> int64 {
+        var now = self.started_at;
+        if (self.running) {
+            now = Time.NowMs();
+        }
+        let since = now - self.last_lap;
+        self.last_lap = now;
+        return since;
+    }
+
+    pub fn is_running() -> bool {
+        return self.running;
+    }
+}
+
+pub fn create() -> Stopwatch {
+    return new Stopwatch { started_at: 0, accumulated: 0, running: false, last_lap: 0 };
+}
+
+pub fn start_new() -> Stopwatch {
+    return create().start();
+}
+
+fn int64_to_float(value: int64) -> float64 {
+    return value as float64;
+}

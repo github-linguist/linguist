@@ -1,0 +1,37 @@
+// ticktrace: ordered, exact frame-state comparison, without playback policy.
+pub class Difference {
+    code: string;
+    frame: int32;
+    has_expected: bool;
+    has_actual: bool;
+    expected: int64;
+    actual: int64;
+}
+
+fn difference(code: string, frame: int32, has_expected: bool, has_actual: bool, expected: int64, actual: int64) -> Difference {
+    return new Difference {
+        code: code, frame: frame, has_expected: has_expected, has_actual: has_actual,
+        expected: expected, actual: actual
+    };
+}
+
+// Compare complete signed i64 state words, not hashes. Error and equality
+// have frame zero. Every real difference has a one-based tick number.
+pub fn first_difference(expected: ReadOnlyList<int64>, actual: ReadOnlyList<int64>, max_frames: int32) -> Difference {
+    if (max_frames < 0) { return difference("invalid_limit", 0, false, false, 0, 0); }
+    let a = expected.Len();
+    let b = actual.Len();
+    if (a > max_frames || b > max_frames) { return difference("frame_limit", 0, false, false, 0, 0); }
+    var common = a;
+    if (b < common) { common = b; }
+    var i: int32 = 0;
+    while (i < common) {
+        let left = expected.Get(i);
+        let right = actual.Get(i);
+        if (left != right) { return difference("different_state", i + 1, true, true, left, right); }
+        i += 1;
+    }
+    if (a > common) { return difference("missing_actual", common + 1, true, false, expected.Get(common), 0); }
+    if (b > common) { return difference("missing_expected", common + 1, false, true, 0, actual.Get(common)); }
+    return difference("", 0, false, false, 0, 0);
+}
