@@ -1,0 +1,70 @@
+namespace fluid
+
+// Each particle occupies six floats: position, velocity and resting position.
+const COUNT: u64 = 2048
+const BODY: u64 = 1920
+
+@export("seed")
+pub fn seed(mut a: [f32]) {
+    for i in 0..COUNT {
+        let k = i * 6
+        let n = i.to_f32()
+        let angle = n * 2.399963
+        let r = (n / 1920.0).sqrt()
+        let u = r * angle.cos()
+        let v = r * angle.sin()
+        let x = 218.0 * u
+        let y = -54.0 * u - 13.0 * (4.6 * u).sin()
+            + 28.0 * (5.6 * u).sin() * u * u + 14.0 * u * u
+            - 48.0 * u * u * u * u * u * u
+            + v * (36.0 + 22.0 * (5.0 * u - 0.7).cos())
+        if i >= BODY {
+            let j = ((i - BODY) / 8).to_f32()
+            let t = j * 2.4
+            let size = 1.0 + 4.0 * (1.0 + (j * 3.7).sin())
+            x = (242.0 + 39.0 * (j * 5.1).cos()) * t.cos() + size * u
+            y = (94.0 + 26.0 * (j * 3.1).cos()) * t.sin() - x * 0.15 + size * v
+        }
+        a[k] = x
+        a[k+1] = y
+        a[k+2] = 0.0
+        a[k+3] = 0.0
+        a[k+4] = x
+        a[k+5] = y
+    }
+}
+
+// Fibonacci offsets walk adjacent turns of the golden-angle seed spiral.
+// Exchange momentum only while close. Repulsion resists compression on drag.
+priv fn interact(mut a: [f32], gap: u64) {
+    for i in gap..BODY {
+        let k = i * 6
+        let j = (i - gap) * 6
+        let dx = a[k] - a[j]
+        let dy = a[k+1] - a[j+1]
+        let r2 = dx * dx + dy * dy
+        if r2 < 324.0 {
+            let r = (r2 + 0.01).sqrt()
+            let push: f32 = if r < 4.0 { (4.0 - r) * 2.0 / r } else { 0.0 }
+            let viscosity = (18.0 - r) * 0.001
+            for axis in 0..2u64 {
+                let impulse = (a[k+axis] - a[j+axis]) * push
+                    + (a[j+2+axis] - a[k+2+axis]) * viscosity
+                a[k+2+axis] = a[k+2+axis] + impulse
+                a[j+2+axis] = a[j+2+axis] - impulse
+            }
+        }
+    }
+}
+
+// Fixed 1/120 second steps. Modes 1 and 2 mean impulse and sustained pull.
+@export("advance")
+pub fn advance(mut a: [f32], time: f32, mx: f32, my: f32, mode: i32) {
+    interact(mut a, 55)
+    interact(mut a, 89)
+    interact(mut a, 144)
+    let dt: f32 = 1.0 / 120.0
+    for i in 0..COUNT {
+        let k = i * 6
+        let x = a[k]
+        let y = a[k+1]

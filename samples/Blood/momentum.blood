@@ -1,0 +1,64 @@
+namespace fluid
+
+/// One fluid particle. The JavaScript side owns the buffer and reads it as
+/// four consecutive f32 values per particle: x, y, velocity x, velocity y.
+/// @repr(C) pins that field order and packing across the boundary.
+@repr(C)
+@derive(Copy)
+pub struct Particle { x: f32, y: f32, vx: f32, vy: f32 }
+
+/// Square root by Newton iteration, seeded by magnitude so the small
+/// squared distances in the hot loop converge well inside ten rounds.
+priv fn fsqrt(x: f32) -> f32 {
+    if x <= 0.0 { return 0.0 }
+    let seed: f32 = if x > 0.0625 { x } else { 0.0625 }
+    loop (i: u64 = 0, y: f32 = seed) {
+        if i >= 10 { break y }
+        continue(i + 1, 0.5 * (y + x / y))
+    }
+}
+
+/// Deterministic hash mapped to [0, 1). Used for splash jitter.
+@overflow(wrap)
+priv fn hash01(seed: u64, i: u64) -> f32 {
+    let h: u64 = (seed + i * 11400714819323198485) * 2685821657736338717
+    let cut: u64 = (h >> 12) % 16777216
+    cut.to_f32() / 16777216.0
+}
+
+/// Momentum reach: about 2.4 particle spacings in a packed disc.
+/// Spacing shrinks as the square root of the count grows.
+pub fn reach(len: u64) -> f32 {
+    if len == 0 { return 0.01485 }
+    0.672 / fsqrt(len.to_f32())
+}
+
+/// Neighbour momentum sharing plus one-sided pressure. Pairs closer
+/// than the rest distance push apart. Stretched pairs get no kick:
+/// attraction here contracts the disc edge inward like surface
+/// tension and fights the anchor springs. Anchors provide cohesion.
+/// Velocities partially equalise, which reads as viscosity.
+pub fn share_momentum(mut drops: [Particle], radius: f32) {
+    let r2: f32 = radius * radius
+    let rest: f32 = radius * 0.50
+    for i in 0..drops.len() {
+        for j in (i + 1)..drops.len() {
+            let dx: f32 = drops[j].x - drops[i].x
+            let dy: f32 = drops[j].y - drops[i].y
+            let d2: f32 = dx * dx + dy * dy
+            if d2 < r2 && d2 > 0.00000001 {
+                let d: f32 = fsqrt(d2)
+                let diff: f32 = (d - rest) / radius
+                let nx: f32 = dx / d
+                let ny: f32 = dy / d
+                let avx: f32 = (drops[i].vx + drops[j].vx) * 0.5
+                let avy: f32 = (drops[i].vy + drops[j].vy) * 0.5
+                let kick: f32 = if diff < 0.0 { diff * 0.10 } else { 0.0 }
+                drops[i].vx += (avx - drops[i].vx) * 0.15 + nx * kick
+                drops[i].vy += (avy - drops[i].vy) * 0.15 + ny * kick
+                drops[j].vx += (avx - drops[j].vx) * 0.15 - nx * kick
+                drops[j].vy += (avy - drops[j].vy) * 0.15 - ny * kick
+            }
+        }
+    }
+}
