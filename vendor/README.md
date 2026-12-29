@@ -504,6 +504,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **PHP:** [tree-sitter/tree-sitter-php](https://github.com/tree-sitter/tree-sitter-php) 🐌
 - **PL/I:** [spgennard/vscode_cobol](https://github.com/spgennard/vscode_cobol)
 - **PLpgSQL:** [textmate/sql.tmbundle](https://github.com/textmate/sql.tmbundle)
+- **POORIA:** [xpoorib/pooria-textmate-grammar](https://github.com/xpoorib/pooria-textmate-grammar)
 - **POV-Ray SDL:** [c-lipka/language-povray](https://github.com/c-lipka/language-povray)
 - **Pact:** [kadena-io/pact-atom](https://github.com/kadena-io/pact-atom)
 - **Pan:** [quattor/language-pan](https://github.com/quattor/language-pan)
