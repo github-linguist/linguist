@@ -1,0 +1,72 @@
+/// Minimal UTC timestamp formatting from nanoseconds since the Unix epoch.
+/// Pure integer math (civil-from-days), so it works in every service layer
+/// (live clock in prod, `Clock.Test`/`Fixed` in tests) with no format APIs.
+namespace note
+
+fn pad2(v: u64) -> str {
+    if v < 10 { "0$v" } else { "$v" }
+}
+
+fn pad4(v: u64) -> str {
+    if v < 10 { "000$v" } else if v < 100 { "00$v" } else if v < 1000 { "0$v" } else { "$v" }
+}
+
+/// `(year, month, day)` for `days` since 1970-01-01 (proleptic Gregorian).
+fn civil_from_days(days_in: i64) -> (u64, u64, u64) {
+    let z = days_in + 719468
+    let era = z / 146097
+    let doe = z - era * 146097
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365
+    let y = yoe + era * 400
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
+    let mp = (5 * doy + 2) / 153
+    let d = doy - (153 * mp + 2) / 5 + 1
+    let m = if mp < 10 { mp + 3 } else { mp - 9 }
+    let year = if m <= 2 { y + 1 } else { y }
+    (year.to_u64(), m.to_u64(), d.to_u64())
+}
+
+/// Format `ns` (ns since 1970-01-01T00:00:00Z) as `YYYY-MM-DDTHH:MM:SSZ`.
+/// Negative inputs clamp to the epoch.
+pub fn format_ts(ns: i64) -> str {
+    let ns = if ns < 0 { 0 } else { ns }
+    let secs = ns / 1_000_000_000
+    let days = secs / 86400
+    let tod = secs - days * 86400
+    let (y, mo, d) = civil_from_days(days)
+    let hh = (tod / 3600).to_u64()
+    let mm = ((tod - tod / 3600 * 3600) / 60).to_u64()
+    let ss = (tod - tod / 3600 * 3600 - (tod - tod / 3600 * 3600) / 60 * 60).to_u64()
+    "${pad4(y)}-${pad2(mo)}-${pad2(d)}T${pad2(hh)}:${pad2(mm)}:${pad2(ss)}Z"
+}
+
+/// Format `ns` as `YYYY-MM-DD` (due-date comparisons are lexicographic).
+pub fn format_date(ns: i64) -> str {
+    let ns = if ns < 0 { 0 } else { ns }
+    let (y, mo, d) = civil_from_days(ns / 1_000_000_000 / 86400)
+    "${pad4(y)}-${pad2(mo)}-${pad2(d)}"
+}
+
+/// Current timestamp from the clock service (layer decides real/fixed/test).
+pub fn now_ts() -> str needs { std.sys.Clock } {
+    format_ts(std.sys.Clock.wall().ns)
+}
+
+/// Today's date from the clock service.
+pub fn today() -> str needs { std.sys.Clock } {
+    format_date(std.sys.Clock.wall().ns)
+}
+
+test "epoch" {
+    assert format_ts(0) == "1970-01-01T00:00:00Z"
+    assert format_date(0) == "1970-01-01"
+}
+
+test "known dates" {
+    // 2026-12-28T10:30:45Z = 1798453845 s
+    assert format_ts(1798453845000000000) == "2026-12-28T10:30:45Z"
+    assert format_date(1798453845000000000) == "2026-12-28"
+    // 2024-02-29 (leap day), 2000-01-01
+    assert format_date(1709164800000000000) == "2024-02-29"
+    assert format_date(946684800000000000) == "2000-01-01"
+}

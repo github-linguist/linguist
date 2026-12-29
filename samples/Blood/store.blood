@@ -1,0 +1,296 @@
+/// Core note model + `.md` (frontmatter) parse/render. Pure logic over `str`:
+/// the filesystem/SQLite layers live elsewhere and feed it text/notes.
+namespace note
+
+/// One note / todo. `path` is set by the storage layer ("" while in memory).
+@derive(std.Eq)
+pub struct Note {
+    pub id: u64,
+    pub title: str,
+    pub body: str,
+    pub tags: Vec<str>,
+    pub done: bool,
+    pub pinned: bool,
+    pub due: str,
+    pub created: str,
+    pub updated: str,
+    pub path: str,
+}
+
+/// A blank note with the given id/title at timestamps `now`.
+pub fn blank(id: u64, title: str, now: str) -> Note {
+    Note {
+        id,
+        title: single_line(title),
+        body: "",
+        tags: [],
+        done: false,
+        pinned: false,
+        due: "",
+        created: now.clone(),
+        updated: now.clone(),
+        path: "",
+    }
+}
+
+/// Collapse newlines so `s` is safe to put on one frontmatter/header line.
+pub fn single_line(s: str) -> str {
+    s.replace("\n", " ").replace("\r", " ").trim().clone()
+}
+
+/// ASCII-lowercase `s` (`O(n)`, no allocation beyond the result). Non-ASCII
+/// bytes pass through unchanged, so UTF-8 stays valid.
+pub fn lower(s: str) -> str {
+    let b = std.bytes.Bytes.new()
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        let out = if c >= 65 && c <= 90 { c + 32 } else { c }
+        b.push_byte(out)
+    }
+    b.to_str() catch { std.Malformed { .. } => "" }
+}
+
+/// File-name slug for a title: lowercased `[a-z0-9-]`, collapsed dashes,
+/// max 48 bytes, `"note"` when nothing usable remains.
+pub fn slugify(title: str) -> str {
+    let b = std.bytes.Bytes.new()
+    let last_dash = true
+    for i in 0..title.len() {
+        let c = title.byte(i)
+        let lc = if c >= 65 && c <= 90 { c + 32 } else { c }
+        let ok = (lc >= 97 && lc <= 122) || (lc >= 48 && lc <= 57)
+        if ok {
+            b.push_byte(lc)
+            last_dash = false
+        } else if !last_dash {
+            b.push_byte(45)
+            last_dash = true
+        }
+    }
+    let slug = b.to_str() catch { std.Malformed { .. } => "" }
+    if slug.ends_with("-") {
+        slug = slug[0..slug.len() - 1].clone()
+    }
+    if slug.len() > 48 {
+        slug = slug[0..48].clone()
+        if slug.ends_with("-") { slug = slug[0..slug.len() - 1].clone() }
+    }
+    if slug.is_empty() { "note".clone() } else { slug }
+}
+
+/// The `.md` file name for a note: `{id}-{slug}.md` (stable, greppable).
+pub fn file_name(n: Note) -> str {
+    "${n.id}-${slugify(n.title)}.md"
+}
+
+fn parse_bool(v: str) -> bool {
+    lower(v.trim()) == "true" || lower(v.trim()) == "yes"
+}
+
+/// Parse a `", "`-separated tag list (trims, drops empties).
+pub fn parse_tags(v: str) -> Vec<str> {
+    let tags: Vec<str> = []
+    if !v.trim().is_empty() {
+        for t in v.split(",") {
+            let t = t.trim()
+            if !t.is_empty() { tags.push(t.clone()) }
+        }
+    }
+    tags
+}
+
+/// Parse `.md` text (optional `---` frontmatter) into a `Note`.
+/// `fallback_id` is used when the file has no/invalid `id:` field.
+pub fn parse_note(text: str, fallback_id: u64, path: str) -> Note {
+    let lines = text.lines()
+    let id = fallback_id
+    let title = "".clone()
+    let tags: Vec<str> = []
+    let done = false
+    let pinned = false
+    let due = "".clone()
+    let created = "".clone()
+    let updated = "".clone()
+    let i: u64 = 0
+    if lines.len() > 0 && lines.get_cloned(0) == .Some("---".clone()) {
+        i = 1
+        i = loop (i: u64 = i) {
+            if i >= lines.len() { break i }
+            let line = lines.get_cloned(i) ?? "".clone()
+            if line.trim() == "---" { break i + 1 }
+            let parts = line.split(":")
+            if parts.len() >= 2 {
+                let key = parts.get_cloned(0) ?? "".clone()
+                let rest = parts.slice(1, parts.len())
+                let val = std.text.join(rest, ":")
+                let k = key.trim()
+                if k == "id" {
+                    id = std.num.parse_u64(val.trim()) ?? fallback_id
+                } else if k == "title" {
+                    title = val.trim().clone()
+                } else if k == "tags" {
+                    tags = parse_tags(val)
+                } else if k == "done" {
+                    done = parse_bool(val)
+                } else if k == "pinned" {
+                    pinned = parse_bool(val)
+                } else if k == "due" {
+                    due = val.trim().clone()
+                } else if k == "created" {
+                    created = val.trim().clone()
+                } else if k == "updated" {
+                    updated = val.trim().clone()
+                }
+            }
+            continue(i + 1)
+        }
+    }
+    let body_lines: Vec<str> = []
+    for j in i..lines.len() {
+        body_lines.push(lines.get_cloned(j) ?? "".clone())
+    }
+    let body = std.text.join(body_lines, "\n")
+    if title.is_empty() {
+        title = heading_of(body)
+    }
+    Note {
+        id,
+        title: single_line(title),
+        body: body.trim().clone(),
+        tags,
+        done,
+        pinned,
+        due,
+        created,
+        updated,
+        path: path.clone(),
+    }
+}
+
+fn trim_start_char(s: str, c: str) -> str {
+    loop (out: str = s.clone()) {
+        if out.starts_with(c) && out.len() > 0 {
+            continue(out[1..out.len()].clone())
+        } else { break out }
+    }
+}
+
+fn heading_of(body: str) -> str {
+    let first = body.lines().get_cloned(0) ?? "".clone()
+    trim_start_char(first.trim(), "#").trim().clone()
+}
+
+/// Render a note as `.md` text with frontmatter. This is the on-disk format.
+pub fn render_note(n: Note) -> str {
+    let s = "".clone()
+    s.push("---\n")
+    s.push("id: ${n.id}\n")
+    s.push("title: ${single_line(n.title)}\n")
+    s.push("tags: ${std.text.join(n.tags.clone(), ", ")}\n")
+    s.push("done: ${if n.done { "true" } else { "false" }}\n")
+    s.push("pinned: ${if n.pinned { "true" } else { "false" }}\n")
+    if !n.due.is_empty() { s.push("due: ${n.due}\n") }
+    if !n.created.is_empty() { s.push("created: ${n.created}\n") }
+    if !n.updated.is_empty() { s.push("updated: ${n.updated}\n") }
+    s.push("---\n")
+    if !n.body.is_empty() {
+        s.push(n.body.clone())
+        if !n.body.ends_with("\n") { s.push("\n") }
+    }
+    s
+}
+
+/// Case-insensitive substring search over title + tags + body.
+/// An empty query matches everything.
+pub fn matches(n: Note, query: str) -> bool {
+    let q = lower(query.trim())
+    if q.is_empty() {
+        true
+    } else {
+        let hay = lower("${n.title}\n${std.text.join(n.tags.clone(), " ")}\n${n.body}")
+        hay.contains(q)
+    }
+}
+
+/// Whether the note carries tag `tag` (case-insensitive, `#tag` accepted).
+pub fn has_tag(n: Note, tag: str) -> bool {
+    let want = lower(trim_start_char(tag.trim(), "#").trim())
+    let found = false
+    for t in n.tags.clone() {
+        if lower(t) == want { found = true }
+    }
+    found
+}
+
+/// One-line display summary for lists.
+pub fn summary(n: Note) -> str {
+    let mark = if n.done { "[x]" } else { "[ ]" }
+    let pin = if n.pinned { "!" } else { " " }
+    let due = if n.due.is_empty() { "".clone() } else { " due:${n.due}" }
+    let tags = if n.tags.is_empty() { "".clone() } else { " #${std.text.join(n.tags.clone(), " #")}" }
+    "$mark$pin ${n.id}: ${single_line(n.title)}$tags$due"
+}
+
+test "slugify titles" {
+    assert slugify("Buy Milk!") == "buy-milk"
+    assert slugify("  Hello__World--Again ") == "hello-world-again"
+    assert slugify("!!!") == "note"
+    assert slugify("Fix the TODO (urgent)") == "fix-the-todo-urgent"
+}
+
+test "lower is ascii" {
+    assert lower("AbC\x41Z") == "abcaz"
+}
+
+test "md roundtrip" {
+    let n = Note {
+        id: 7,
+        title: "Buy milk: 2%",
+        body: "Corner shop\nBefore 9",
+        tags: ["food", "home"],
+        done: false,
+        pinned: true,
+        due: "2026-12-31",
+        created: "2026-12-28T10:00:00Z",
+        updated: "2026-12-28T11:00:00Z",
+        path: "",
+    }
+    let back = parse_note(render_note(n.clone()), 0, "")
+    assert back.id == 7
+    assert back.title == "Buy milk: 2%"
+    assert back.body == "Corner shop\nBefore 9"
+    assert back.tags.len() == 2 && back.tags[0] == "food" && back.tags[1] == "home"
+    assert !back.done && back.pinned
+    assert back.due == "2026-12-31"
+    assert back.created == "2026-12-28T10:00:00Z"
+}
+
+test "plain md heading becomes title" {
+    let n = parse_note("# Ship it\n\nbody text\n", 3, "x.md")
+    assert n.id == 3
+    assert n.title == "Ship it"
+    assert n.path == "x.md"
+}
+
+test "search and tags" {
+    let n = Note {
+        id: 1,
+        title: "Call Ada",
+        body: "Ask about the Q3 report",
+        tags: ["work"],
+        done: false,
+        pinned: false,
+        due: "",
+        created: "",
+        updated: "",
+        path: "",
+    }
+    assert matches(n.clone(), "q3")
+    assert matches(n.clone(), "ADA")
+    assert matches(n.clone(), "work")
+    assert matches(n.clone(), "")
+    assert !matches(n.clone(), "zig")
+    assert has_tag(n.clone(), "#WORK")
+    assert !has_tag(n.clone(), "home")
+    assert summary(n).starts_with("[ ]")
+}
