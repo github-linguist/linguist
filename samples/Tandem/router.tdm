@@ -1,0 +1,101 @@
+// router.tdm — a tiny path router with typed handlers, written for the
+// Linguist sample set. MIT licensed; see the pull request description.
+//
+// Routes are matched by method and path segment. A `:name` segment captures
+// one path component into the parameter map; `*` captures the remainder.
+
+export enum Method {
+  Get,
+  Post,
+  Put,
+  Delete,
+}
+
+export interface Handler {
+  handle(request: Request): Response;
+}
+
+export class Request {
+  method: Method = Method.Get;
+  path: string = "/";
+  query = new Map();
+  headers = new Map();
+  body: string = "";
+}
+
+export class Response {
+  status: i64 = 200;
+  contentType: string = "text/plain; charset=utf-8";
+  body: string = "";
+
+  constructor(self: Response, status: i64, body: string) {
+    self.status = status;
+    self.body = body;
+  }
+}
+
+class Route {
+  method: Method = Method.Get;
+  pattern: string[] = [];
+  handler: (request: Request) => Response;
+  constructor(self: Route, method: Method, pattern: string, handler: (request: Request) => Response) {
+    self.method = method;
+    self.pattern = pattern.split("/");
+    self.handler = handler;
+  }
+}
+
+export class Router {
+  routes: Route[] = [];
+
+  add(self: Router, method: Method, pattern: string, handler: (request: Request) => Response): Router {
+    self.routes.push(new Route(method, pattern, handler));
+    return self;
+  }
+
+  get(self: Router, pattern: string, handler: (request: Request) => Response): Router {
+    return self.add(Method.Get, pattern, handler);
+  }
+
+  post(self: Router, pattern: string, handler: (request: Request) => Response): Router {
+    return self.add(Method.Post, pattern, handler);
+  }
+
+  dispatch(self: Router, request: Request): Response {
+    const parts = request.path.split("/");
+    for (const route of self.routes) {
+      if (route.method !== request.method) continue;
+      const params = new Map();
+      if (match(route.pattern, parts, params)) {
+        request.query = params;
+        return route.handler(request);
+      }
+    }
+    return new Response(404, `No route for ${request.method} ${request.path}`);
+  }
+}
+
+fn match(pattern: string[], parts: string[], params: any): boolean {
+  if (pattern.length !== parts.length) return false;
+  for (let i = 0; i < pattern.length; i++) {
+    const want = pattern[i];
+    const got = parts[i];
+    if (want.startsWith(":")) {
+      params.set(want.substring(1), got);
+    } else if (want !== "*" && want !== got) {
+      return false;
+    }
+  }
+  return true;
+}
+
+const metricNames: string[] = ["requests_total", "errors_total", "bytes_out"];
+
+export fn metrics(): string {
+  let out = "# HELP tandem_sample_requests_total Requests served\n";
+  for (const name of metricNames) {
+    const value = name === "errors_total" ? 2 : 1024;
+    out += `tandem_sample_${name} ${value}\n`;
+  }
+  return out;
+}

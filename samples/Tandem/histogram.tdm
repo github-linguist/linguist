@@ -1,0 +1,74 @@
+// histogram.tdm — a small text statistics program in Tandem,
+// written for the Linguist sample set. MIT licensed.
+
+const RADIX = 0x10;
+const BUCKETS: i64 = 256;
+const SCALE: f64 = 1.5e-2;
+
+export class Counter {
+  counts: i64[] = [];
+  total: i64 = 0;
+
+  constructor(self: Counter, size: i64) {
+    self.counts = [];
+    for (let i = 0; i < size; i++) self.counts.push(0);
+  }
+
+  add(self: Counter, key: i64, amount: i64): void {
+    if (key < 0 || key >= self.counts.length) {
+      throw new Error(`bucket ${key} out of range 0..${self.counts.length - 1}`);
+    }
+    self.counts[key] += amount;
+    self.total += amount;
+  }
+
+  percentile(self: Counter, p: f64): i64 {
+    if (self.total === 0) return 0;
+    const target = Math.round(p * SCALE * 100.0 * self.total);
+    let seen = 0;
+    for (let i = 0; i < self.counts.length; i++) {
+      seen += self.counts[i];
+      if (seen >= target) return i;
+    }
+    return self.counts.length - 1;
+  }
+}
+
+// bigrams folds the input to lowercase and counts adjacent byte pairs.
+export fn bigrams(text: string, counter: Counter): void {
+  let previous = -1;
+  for (let i = 0; i < text.length; i++) {
+    let code = text.charCodeAt(i);
+    if (code >= 65 && code <= 90) code += 32;
+    if (code < 32 || code > 126) {
+      previous = -1;
+      continue;
+    }
+    if (previous >= 0) {
+      const key = (previous * RADIX + code) % BUCKETS;
+      counter.add(key, 1);
+    }
+    previous = code;
+  }
+}
+
+export fn summarize(text: string): string {
+  const counter = new Counter(BUCKETS);
+  bigrams(text, counter);
+  const lines: string[] = [];
+  const p50 = counter.percentile(0.5);
+  const p90 = counter.percentile(0.9);
+  lines.push(tag("total", counter.total));
+  lines.push(tag("p50", p50));
+  lines.push(tag("p90", p90));
+  return lines.join("\n");
+}
+
+fn tag(name: string, value: i64): string {
+  return `${name}=${value}`;
+}
+
+const sample = "The quick brown fox jumps over the lazy dog; " +
+               "the quick brown fox counts again, and again.";
+const report = summarize(sample);
+println(report);

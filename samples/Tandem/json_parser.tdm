@@ -1,0 +1,171 @@
+// json_parser.tdm — a recursive-descent JSON reader in Tandem,
+// written for the Linguist sample set. MIT licensed.
+
+export enum TokenKind {
+  LBrace,
+  RBrace,
+  LBracket,
+  RBracket,
+  Colon,
+  Comma,
+  String,
+  Number,
+  True,
+  False,
+  Null,
+  End,
+}
+
+class Token {
+  kind: TokenKind = TokenKind.End;
+  text: string = "";
+  number: f64 = 0.0;
+  position: i64 = 0;
+
+  constructor(self: Token, kind: TokenKind, text: string, position: i64) {
+    self.kind = kind;
+    self.text = text;
+    self.position = position;
+  }
+}
+
+class Lexer {
+  source: string = "";
+  index: i64 = 0;
+
+  constructor(self: Lexer, source: string) {
+    self.source = source;
+  }
+
+  peek(self: Lexer): string {
+    if (self.index >= self.source.length) return '';
+    return self.source.charAt(self.index);
+  }
+
+  skipWhitespace(self: Lexer): void {
+    while (self.index < self.source.length) {
+      const c = self.peek();
+      if (c === ' ' || c === '\t' || c === '\n' || c === '\r') {
+        self.index += 1;
+      } else {
+        break;
+      }
+    }
+  }
+
+  readString(self: Lexer): string {
+    self.index += 1; // opening quote
+    let out = "";
+    while (self.index < self.source.length) {
+      const c = self.peek();
+      self.index += 1;
+      if (c === '"') return out;
+      if (c === '\\') {
+        const esc = self.peek();
+        self.index += 1;
+        if (esc === 'n') out += "\n";
+        else if (esc === 't') out += "\t";
+        else if (esc === 'u') {
+          const hex = self.source.substring(self.index, self.index + 4);
+          self.index += 4;
+          out += String(parseInt(hex, 16));
+        } else {
+          out += esc;
+        }
+      } else {
+        out += c;
+      }
+    }
+    throw new Error("unterminated string at offset " + String(self.index));
+  }
+
+  readNumber(self: Lexer): Token {
+    const start = self.index;
+    while (self.index < self.source.length) {
+      const c = self.peek();
+      if ((c >= '0' && c <= '9') || c === '.' || c === '-' || c === '+' || c === 'e' || c === 'E') {
+        self.index += 1;
+      } else {
+        break;
+      }
+    }
+    const text = self.source.substring(start, self.index);
+    const tok = new Token(TokenKind.Number, text, start);
+    tok.number = parseFloat(text);
+    return tok;
+  }
+
+  next(self: Lexer): Token {
+    self.skipWhitespace();
+    const pos = self.index;
+    const c = self.peek();
+    if (c === '') return new Token(TokenKind.End, "", pos);
+    if (c === '{') { self.index += 1; return new Token(TokenKind.LBrace, "{", pos); }
+    if (c === '}') { self.index += 1; return new Token(TokenKind.RBrace, "}", pos); }
+    if (c === '[') { self.index += 1; return new Token(TokenKind.LBracket, "[", pos); }
+    if (c === ']') { self.index += 1; return new Token(TokenKind.RBracket, "]", pos); }
+    if (c === ':') { self.index += 1; return new Token(TokenKind.Colon, ":", pos); }
+    if (c === ',') { self.index += 1; return new Token(TokenKind.Comma, ",", pos); }
+    if (c === '"') return new Token(TokenKind.String, self.readString(), pos);
+    if (c === '-' || (c >= '0' && c <= '9')) return self.readNumber();
+    if (self.source.substring(pos, pos + 4) === "true") {
+      self.index += 4;
+      return new Token(TokenKind.True, "true", pos);
+    }
+    if (self.source.substring(pos, pos + 5) === "false") {
+      self.index += 5;
+      return new Token(TokenKind.False, "false", pos);
+    }
+    if (self.source.substring(pos, pos + 4) === "null") {
+      self.index += 4;
+      return new Token(TokenKind.Null, "null", pos);
+    }
+    throw new Error("unexpected character '" + String(c) + "' at " + String(pos));
+  }
+}
+
+export fn parseJson(source: string): any {
+  const lexer = new Lexer(source);
+  const tok = lexer.next();
+  return parseValue(lexer, tok);
+}
+
+fn parseValue(lexer: Lexer, tok: Token): any {
+  switch (tok.kind) {
+    case TokenKind.LBrace: {
+      const out = {};
+      let t = lexer.next();
+      while (t.kind !== TokenKind.RBrace) {
+        const key = t.text;
+        lexer.next();
+        const valueTok = lexer.next();
+        out[key] = parseValue(lexer, valueTok);
+        t = lexer.next();
+        if (t.kind === TokenKind.Comma) t = lexer.next();
+      }
+      return out;
+    }
+    case TokenKind.LBracket: {
+      const items: any[] = [];
+      let t = lexer.next();
+      while (t.kind !== TokenKind.RBracket) {
+        items.push(parseValue(lexer, t));
+        t = lexer.next();
+        if (t.kind === TokenKind.Comma) t = lexer.next();
+      }
+      return items;
+    }
+    case TokenKind.Number:
+      return tok.number;
+    case TokenKind.String:
+      return tok.text;
+    case TokenKind.True:
+      return true;
+    case TokenKind.False:
+      return false;
+    case TokenKind.Null:
+      return null;
+    default:
+      throw new Error("unexpected token " + tok.text + " at " + String(tok.position));
+  }
+}
