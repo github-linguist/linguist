@@ -80,7 +80,7 @@ module Linguist
         return [] if header.include?("UseVimball")
 
         footer = blob.last_lines(SEARCH_SCOPE).join("\n")
-        Array(Language.find_by_alias(modeline(header + footer)))
+        Array(Language.find_by_alias(modeline("#{header}\n#{footer}")))
       end
 
       # Public: Get the modeline from the first n-lines of the file

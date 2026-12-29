@@ -141,6 +141,12 @@ class TestStrategies < Minitest::Test
     assert_equal Language["Vim script"], sample_blob("Vim script/todo.vmb").language
   end
 
+  def test_modeline_strategy_last_line_without_trailing_newline
+    assert_modeline Language["Ruby"], Linguist::Blob.new("script", "puts 1\n# vim: ft=ruby")
+    assert_modeline Language["Ruby"], Linguist::Blob.new("script", "puts 1\r\n# vim: ft=ruby")
+    assert_modeline Language["Python"], Linguist::Blob.new("script", "import os\nprint(os.name)\n# vim: ts=4 ft=python")
+  end
+
   def test_shebangs
     assert_interpreter nil, ""
     assert_interpreter nil, "foo"
