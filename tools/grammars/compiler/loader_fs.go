@@ -12,7 +12,8 @@ import (
 
 type fsLoader struct {
 	*Repository
-	abspath string
+	abspath     string
+	grammarRoot string
 }
 
 var preferredGrammars = map[string]int{
@@ -52,6 +53,8 @@ func (l *fsLoader) findGrammars() (files []string, err error) {
 		files = append(files, base+pref)
 	}
 
+	// load keeps the first file for a scope. Never let map order select it.
+	sort.Strings(files)
 	return
 }
 
@@ -63,7 +66,7 @@ func (l *fsLoader) load() {
 	}
 
 	for _, path := range grammars {
-		rel, err := filepath.Rel("/src/linguist/vendor/grammars/", path)
+		rel, err := filepath.Rel(l.grammarRoot, path)
 		if err != nil {
 			l.Fail(err)
 			return
@@ -112,8 +115,9 @@ func gitRemoteName(path string) (string, error) {
 
 func LoadFromFilesystem(root, src string) *Repository {
 	loader := fsLoader{
-		Repository: newRepository(src),
-		abspath:    path.Join(root, src),
+		Repository:  newRepository(src),
+		abspath:     path.Join(root, src),
+		grammarRoot: filepath.Join(root, "vendor", "grammars"),
 	}
 	loader.load()
 
