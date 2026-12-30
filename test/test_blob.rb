@@ -424,4 +424,9 @@ class TestBlob < Minitest::Test
     refute_predicate included_generated, :include_in_language_stats?
 
   end
+
+  def test_pooria_language_detection
+    assert_equal "POORIA", sample_blob_memory("POORIA/router.pooria").language.name
+  end
+
 end
