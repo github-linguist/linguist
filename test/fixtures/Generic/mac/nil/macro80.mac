@@ -1,0 +1,21 @@
+	TITLE	FILL - fill memory with a byte
+	.Z80
+	CSEG
+	PUBLIC	FILL
+; HL = start, BC = count, A = value
+FILL:	LD	(HL),A
+	LD	D,H
+	LD	E,L
+	INC	DE
+	DEC	BC
+	LD	A,B
+	OR	C
+	RET	Z
+	LDIR
+	RET
+
+IFDEF	DEBUG
+	EXTRN	TRACE
+	CALL	TRACE
+ENDIF
+	END

@@ -1,0 +1,130 @@
+	
+FINISH
+/CWD, '%Working_Directory(1)%' 	!Change working directory to default.
+
+!ARGS, Type analyse, analyse index-file, simulatienaam,  skipsolve: true || false
+*DIM, AnalyisName, STRING, 248
+*DIM, Filename, STRING, 248
+
+AnalysisType = ARG1
+AnalyisName(1) = ARG2
+Filename(1) = ARG3
+SKIPSOLVE = ARG4
+
+PARSAV, ALL, 'temp'
+/CLEAR
+PARRES, NEW, 'temp'
+
+AnalysisCounter = AnalysisCounter + 1
+
+/MKDIR, '%Working_Directory(1)%\%AnalysisCounter%_%Filename(1)%' 		!Make a new folder for each analysis
+/CWD, '%Working_Directory(1)%\%AnalysisCounter%_%Filename(1)%' 			!Change working directory
+
+
+/INQUIRE, FileExists, EXIST, '%Analysisfolder(1)%\%AnalyisName(1)%', f
+*IF, FileExists, GT, 0, THEN
+	/NOPR
+	/PREP7 
+	/INPUT, '%AnalyisName(1)%', f, '%Analysisfolder(1)%' , 0, 1 !Load analysis variables 
+	
+	
+	*DEL, ParameterFiles
+	*DIM, ParameterFiles, STRING, 248
+	ParameterFiles(1) = '%ParameterFiles(1)% _%Filename(1)%'
+	PARSAV, ALL, '%Working_Directory(1)%\%ParameterFiles(1)%', 'f'
+	FINISH
+	/FILNAME, %Filename(1)%, ON		!Change filename
+	PARSAV, ALL, 'CustomParameters', 'f'
+	
+	!----------------------------------------------------------------------
+	!TRUE analysis part:
+	!---------------------------------------------------------------------
+	/INPUT, Elements, f, '%Basefolder(1)%/Parameters' , 0, 1 		!(Re)set element types
+	*USE, '%MaterialFolder(1)%/Macros/LoadMaterials.MAC'
+	!----------------------------
+	!-------- Geometrie: --------
+	/NOPR
+	/INPUT, createGeometry, f, '%Scriptfolder(1)%' , 0, 1 !Load geometry
+
+	!----------------------------
+	!----- Foundation: ----------\
+	/NOPR
+	*IF, GeometryHasFoundation, EQ, 1, THEN !See if the geometry needs a foundation (if it is not a free free model).
+		/INPUT, foundation_index, f, '%Scriptfolder(1)%/Foundation' , 0, 1
+	*ENDIF
+	*DEL, FoundationFileExists
+	!----------------------------
+	!----- Contact areas: -------
+	/NOPR
+	*IF, GeometryHasContact, EQ, 1, THEN !CustomParameters does exists. (if it is not a free free model).
+		/INPUT, contact_index, f, '%Scriptfolder(1)%/Contact' , 0, 1 !Create contact between->rail and rughellingplaat and rughellingplaat and sleeper 
+	*ENDIF
+	*DEL, ContactFileExists	
+	!----------------------------
+	!----- Constrain nodes: -----
+	ALLSEL
+	NUMCMP, ALL
+	/SOLU
+	/INPUT, Constraints, f, '%Scriptfolder(1)%' , 0, 1 !ConstrainNodes
+
+	!----------------------------
+	!------- Apply loads: -------
+	ALLSEL
+	*IF, '%AnalysisType%', NE, 'modal', THEN,
+		/INPUT, ApplyLoads, f, '%Scriptfolder(1)%' , 0, 1 !put loads on nodes
+	*ELSE,
+		!No loading for a modal analysis.	
+		!And solve only once.
+		LoadSteps = 1
+		LSWRITE
+	*ENDIF
+	
+	ALLSEL
+	!Save MPWRITE, Fname, Ext, --, LIB, MAT
+	MPWRITE, Materiaal_S , MP, , LIB, Materiaal_S
+	MPWRITE, Materiaal_W , MP, , LIB, Materiaal_W
+	MPWRITE, Materiaal_RH , MP, , LIB, Materiaal_RH
+	MPWRITE, Materiaal_Rail, MP , , LIB, Materiaal_Rail
+	SAVE, '%Filename(1)%', 'db'
+	!----------------------------
+	!-------- Solve : ---------
+	*IF, SKIPSOLVE, NE, 'TRUE', THEN,
+	
+		!----------------------------------------
+		!-------- Load Analysis files : ---------
+		/INPUT, 'AnalysisSettings_%AnalysisType%' , f, '%Scriptfolder(1)%/AnalysisSettings' , 0, 1 !Load AnalysisSettings
+		FINISH
+
+		/INPUT, Solve , f, '%Scriptfolder(1)%' , 0, 1 !Solve
+
+			
+		ALLSEL
+		!Filename(1) = '%Filename(1)%_%AnalysisType%'
+		SAVE, '%Filename(1)%', 'db'
+	*ENDIF		
+	
+	PARSAV, ALL, 'CustomParameters %AnalyisName(1)%', 'f'
+	!----------------------------
+	!-------- Analysis : ---------
+	/INPUT, PostProcess, MAC, '%Basefolder(1)%/Scripts/PostProcess' , 0, 1 !PostProcess and save files
+	EPLOT
+	ALLSEL
+	SAVE, %Filename(1)%, 'db'
+
+*ELSE
+	/COM, File %Filename(1)% not found.
+	
+	*CFOPEN, 'Filename_does_not_exist%Filename(1)%', txt, , APPEND
+	*CFCLOSE
+*ENDIF
+
+*DEL, Filename
+*DEL, AnalyisName
+*DEL, analysisFilename
+
+*DEL, a
+
+
+FINISH
+
+

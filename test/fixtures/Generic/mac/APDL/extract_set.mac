@@ -1,0 +1,55 @@
+! ============================================================================
+! extract_set.mac -- write a nodal result table (PRNSOL) for the CURRENTLY
+!                    SELECTED nodes to a clean CSV.
+!
+! Usage:
+!   ! select what you want first, e.g.:
+!   !   NSEL,S,LOC,Z,2.9,3        (top-surface nodes)
+!   !   NSEL,R,EXT
+!   extract_set
+!
+! Optional parameters (set BEFORE calling; defaults shown).
+!   IMPORTANT: string values MUST be single-quoted (APDL rule):
+!     ES_ITEM  = result item   (default 'S')    e.g. 'S' / 'U' / 'TEMP'
+!     ES_COMP  = component     (default 'COMP') e.g. 'COMP'(all) / 'SUM' / 'X'
+!                NOTE: must stay non-empty -- PRNSOL needs a component for S/U,
+!                and a branch for the empty case would corrupt the CSV (see Notes)
+!     ES_FILE  = output base   (default 'set_result') -> set_result.csv
+!
+! Output:  <ES_FILE>.csv   (clean table: title/header + one row of node columns
+!                           and one row of values; no command-echo lines)
+!
+! Notes:
+!   - ANSYS INCLUDE pre-expands the whole macro body, so the command echo of
+!     everything in it is flushed late -- into whatever output file is current.
+!     A *IF sitting inside the /OUTPUT.../OUTPUT,TERM window therefore lands in
+!     the CSV. This macro is deliberately branch-free for that reason.
+!   - Element results (PRETAB): write the three lines inline instead of using a
+!     macro, e.g.
+!         ESEL,S,LOC,Z,2.9,3
+!         /OUTPUT,set_result,csv
+!         PRETAB,S,COMP
+!         /OUTPUT,TERM
+!         ESEL,ALL
+! ============================================================================
+
+/POST1
+
+! ---------- defaults (string defaults MUST be quoted) ----------
+*IF,ES_SET,NE,1,THEN
+  ES_ITEM='S'
+  ES_COMP='COMP'
+  ES_SET=1
+*ENDIF
+*IF,ES_FSET,NE,1,THEN
+  ES_FILE='set_result'
+  ES_FSET=1
+*ENDIF
+
+! ---------- write the result table to a file ----------
+/OUTPUT,ES_FILE,csv
+PRNSOL,ES_ITEM,ES_COMP
+/OUTPUT,TERM
+
+*MSG,INFO
+Result table written

@@ -649,6 +649,22 @@ disambiguations:
     - 'AC_DEFUN|AC_PREREQ|AC_INIT'
     - '^_?m4_'
   - language: 'M4'
+- extensions: ['.mac']
+  rules:
+  # .mac is also used by MACRO-11, MACRO-80, IBM HLASM, Maxima, Geant4 and MacroQuest,
+  # so require a statement that only APDL has.
+  - language: APDL
+    pattern:
+    # Processors: /PREP7, /SOLU, /POST1
+    - '(?i)^[ \t]*/(?:PREP7|POST1|POST26|SOLU(?:TION)?)[ \t]*(?:$|[\r!$,])'
+    # Parameters and control flow: *GET,name,... and *ENDIF
+    - '(?i)^[ \t]*\*(?:GET|DIM|DO|IF|SET|VGET|VPUT|VWRITE|CFOPEN|CREATE|MSG|USE|ASK)[ \t]*,'
+    - '(?i)^[ \t]*\*(?:ENDIF|ENDDO)[ \t]*(?:$|[\r!$])'
+    # Selection, meshing and results: NSEL,S,LOC,X,0
+    - '(?i)^[ \t]*(?:[NEKLAV]SEL|CMSEL|ALLSEL|KEYOPT|MPTEMP|[VAL]MESH|L?ESIZE|ETABLE|PL[NE]SOL|PRNSOL)[ \t]*,'
+    # Material properties and nodal forces: MP,EX,1,2.1E11 and F,12,FY,-100
+    - '(?i)^[ \t]*MP[ \t]*,[ \t]*(?:EX|DENS|NUXY|PRXY|ALPX|KXX|C)[ \t]*,'
+    - '(?i)^[ \t]*F[ \t]*,[ \t]*\w+[ \t]*,[ \t]*[FM][XYZ][ \t]*,'
 - extensions: ['.mask']
   rules:
   - language: Unity3D Asset

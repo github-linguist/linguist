@@ -18,6 +18,7 @@ This is a list of grammars that Linguist selects to provide syntax highlighting 
 - **ALGOL:** [PolariTOON/language-algol60](https://github.com/PolariTOON/language-algol60)
 - **AMPL:** [ampl/ampl-plugin-official](https://github.com/ampl/ampl-plugin-official)
 - **ANTLR:** [textmate/antlr.tmbundle](https://github.com/textmate/antlr.tmbundle)
+- **APDL:** [mrjanczak/apdl-grammar](https://github.com/mrjanczak/apdl-grammar)
 - **API Blueprint:** [apiaryio/api-blueprint-sublime-plugin](https://github.com/apiaryio/api-blueprint-sublime-plugin)
 - **APL:** [Alhadis/language-apl](https://github.com/Alhadis/language-apl)
 - **ARM Assembly:** [bavison/language-riscos](https://github.com/bavison/language-riscos)

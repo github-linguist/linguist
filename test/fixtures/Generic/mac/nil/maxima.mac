@@ -1,0 +1,17 @@
+/* Maxima 5.50. E (Z - t)_+ for a Gaussian Z, by definite integration, against Scarf's worst case.
+   Run: timeout 120 maxima --very-quiet --suppress-input-echo -Q -b cf_gauss_loss.mac */
+display2d:false$
+assume(s > 0, t >= 0)$
+g : integrate((z - t)*exp(-z^2/(2*s^2))/(s*sqrt(2*%pi)), z, t, inf)$
+print("E(Z-t)_+ for N(0,s^2):", factor(g))$
+closed : s*exp(-t^2/(2*s^2))/sqrt(2*%pi) - t*(1 - erf(t/(s*sqrt(2))))/2$
+print("minus s*phi(t/s) - t*Phi(-t/s) (must be 0):", ratsimp(g - closed))$
+fpprec : 30$
+scarf : (sqrt(s^2 + t^2) - t)/2$
+for tt in [0, 1/2, 1, 2, 3, 4] do
+  print("t/s =", tt, " gauss =", bfloat(subst([s = 1, t = tt], closed)),
+        " scarf =", bfloat(subst([s = 1, t = tt], scarf)),
+        " scarf/gauss =", bfloat(subst([s = 1, t = tt], scarf/closed)))$
+/* leading behaviour of the ratio: scarf ~ 1/(4 t), gauss ~ phi(t)/t^2 */
+print("limit of scarf*4*t as t -> inf:", limit(subst(s = 1, scarf)*4*t, t, inf))$
+print("done")$
