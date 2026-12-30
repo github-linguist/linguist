@@ -94,7 +94,7 @@ Always ensure tests pass before submitting changes. GitHub Actions runs tests on
 - `grammars.yml`
 - all files in `vendor/`
 
-These are all maintained by the `script/add-grammars` script.
+These are all maintained by the `script/add-grammar` script.
 
 ## PR Requirements
 
