@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: MIT
+// Choose a safe length for a bounded read from a stream.
+verified fn read_length(remaining: i64, requested: i64) -> i64
+    requires remaining >= 0
+    requires requested >= 0
+    ensures 0 <= result && result <= remaining
+    ensures result <= requested
+{
+    if requested <= remaining { requested } else { remaining }
+}
+
+def flip(enabled: Bool) = !enabled
+
+theorem flip_twice(enabled: Bool) ->
+    flip(flip(enabled)) == enabled by decide
+
+fn main() {
+    let capacity = 4096
+    let count = read_length(capacity, 8192)
+    println(f"Read at most {count} bytes")
+}

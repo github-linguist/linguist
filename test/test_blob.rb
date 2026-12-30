@@ -364,6 +364,18 @@ class TestBlob < Minitest::Test
     end
   end
 
+  def test_jihoop_language
+    language = Language["Jihoop"]
+    assert_equal :programming, language.type
+    assert_equal [language], Language.find_by_extension("example.jhp")
+
+    ["buffer.jhp", "contracts.jhp"].each do |name|
+      blob = sample_blob_memory("Jihoop/#{name}")
+      assert_equal language, blob.language
+      assert_predicate blob, :include_in_language_stats?
+    end
+  end
+
   def test_minified_files_not_safe_to_highlight
     assert !sample_blob_memory("JavaScript/jquery-1.6.1.min.js").safe_to_colorize?
   end

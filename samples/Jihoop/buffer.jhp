@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: MIT
+import std.arena { arena, alloc_slice, release }
+
+struct Reading {
+    sensor: i64
+    value: i64
+}
+
+fn peak(readings: []Reading, sensor: i64) -> i64 {
+    var maximum = 0
+    for record in readings {
+        if record.sensor == sensor && record.value > maximum {
+            maximum = record.value
+        }
+    }
+    maximum
+}
+
+fn main() {
+    let mem = arena()
+    defer release(mem)
+    let readings = alloc_slice(Reading, mem, 3)
+    readings[0] = Reading { sensor: 7, value: 20 }
+    readings[1] = Reading { sensor: 2, value: 99 }
+    readings[2] = Reading { sensor: 7, value: 42 }
+    println(f"Sensor 7 peak: {peak(readings, 7)}")
+}

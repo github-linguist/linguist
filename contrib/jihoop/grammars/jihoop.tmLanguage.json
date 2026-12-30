@@ -1,0 +1,226 @@
+{
+  "name": "Jihoop",
+  "scopeName": "source.jihoop",
+  "fileTypes": [
+    "jhp"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#values"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.shebang.jihoop",
+          "match": "\\A#!.*$"
+        },
+        {
+          "name": "comment.line.double-slash.jihoop",
+          "match": "//.*$"
+        },
+        {
+          "include": "#block-comment"
+        }
+      ]
+    },
+    "block-comment": {
+      "name": "comment.block.jihoop",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "patterns": [
+        {
+          "include": "#block-comment"
+        }
+      ]
+    },
+    "escape": {
+      "name": "constant.character.escape.jihoop",
+      "match": "\\\\(?:x[0-9A-Fa-f]{2}|[nrt0\\\\\"\\'])"
+    },
+    "strings": {
+      "patterns": [
+        {
+          "include": "#format-string"
+        },
+        {
+          "name": "string.quoted.double.jihoop",
+          "begin": "\"",
+          "end": "\"|$",
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.jihoop",
+          "begin": "'",
+          "end": "'|$",
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.other.raw.jihoop",
+          "begin": "`",
+          "end": "`"
+        }
+      ]
+    },
+    "format-string": {
+      "name": "string.quoted.double.interpolated.jihoop",
+      "begin": "(?<![\\p{L}\\p{M}\\p{N}_])f\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "name": "constant.character.escape.jihoop",
+          "match": "\\{\\{|\\}\\}"
+        },
+        {
+          "include": "#interpolation"
+        }
+      ]
+    },
+    "interpolation": {
+      "name": "meta.interpolation.jihoop",
+      "begin": "\\{",
+      "end": "\\}|$",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.interpolation.begin.jihoop"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.interpolation.end.jihoop"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#interpolation"
+        },
+        {
+          "include": "$self"
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(fn|theorem|def)\\s+([\\p{L}_][\\p{L}\\p{M}\\p{N}_]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.function.jihoop"
+            },
+            "2": {
+              "name": "entity.name.function.jihoop"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(struct|type|module)\\s+([\\p{L}_][\\p{L}\\p{M}\\p{N}_]*)",
+          "captures": {
+            "1": {
+              "name": "storage.type.jihoop"
+            },
+            "2": {
+              "name": "entity.name.type.jihoop"
+            }
+          }
+        },
+        {
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(const)\\s+([\\p{L}_][\\p{L}\\p{M}\\p{N}_]*)",
+          "captures": {
+            "1": {
+              "name": "storage.modifier.jihoop"
+            },
+            "2": {
+              "name": "entity.name.constant.jihoop"
+            }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.jihoop",
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(?:if|else|while|for|in|match|return|break|continue|defer)(?![\\p{L}\\p{M}\\p{N}_])"
+        },
+        {
+          "name": "keyword.control.import.jihoop",
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(?:import|include|as)(?![\\p{L}\\p{M}\\p{N}_])"
+        },
+        {
+          "name": "storage.modifier.jihoop",
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(?:pub|private|comptime|verified|ghost)(?![\\p{L}\\p{M}\\p{N}_])"
+        },
+        {
+          "name": "storage.type.jihoop",
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(?:fn|let|var|struct|union|enum|module|const|type|def|theorem)(?![\\p{L}\\p{M}\\p{N}_])"
+        },
+        {
+          "name": "keyword.other.proof.jihoop",
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(?:requires|ensures|invariant|decreases|infer|by)(?![\\p{L}\\p{M}\\p{N}_])"
+        }
+      ]
+    },
+    "values": {
+      "patterns": [
+        {
+          "name": "constant.language.jihoop",
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(?:true|false|null)(?![\\p{L}\\p{M}\\p{N}_])"
+        },
+        {
+          "name": "support.type.primitive.jihoop",
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(?:bool|str|never|void|u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|Bool|Nat|Int|Prop)(?![\\p{L}\\p{M}\\p{N}_])"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.jihoop",
+          "match": "(?<![\\p{L}\\p{M}\\p{N}_])(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(?:\\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)(?:[iu](?:8|16|32|64)|f(?:32|64))?(?![\\p{L}\\p{M}\\p{N}_])"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.jihoop",
+          "match": "->|=>|\\.\\.=|\\.\\.|==|!=|<=|>=|&&|\\|\\||<<=?|>>=?|\\|>|[-+*/%&|^]=|[=+*/%&|^!~<>-]"
+        },
+        {
+          "name": "punctuation.separator.jihoop",
+          "match": "[,;.:]"
+        }
+      ]
+    }
+  }
+}
