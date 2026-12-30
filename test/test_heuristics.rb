@@ -769,6 +769,13 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_mac_by_heuristics
+    assert_heuristics({
+      "APDL" => all_fixtures("APDL", "*.mac") + Dir.glob("#{fixtures_path}/Generic/mac/APDL/*"),
+      nil => Dir.glob("#{fixtures_path}/Generic/mac/nil/*")
+    })
+  end
+
   def test_man_by_heuristics
     assert_heuristics({
       "Roff Manpage" => all_fixtures("Roff Manpage"),

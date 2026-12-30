@@ -1,0 +1,20 @@
+	.TITLE	COPY - copy a block of words
+	.IDENT	/V01.00/
+	.MCALL	.EXIT, .PRINT
+
+	.PSECT	CODE,RO,I
+; R0 = source, R1 = destination, R2 = word count
+START:	MOV	#SRC,R0
+	MOV	#DST,R1
+	MOV	#4,R2
+10$:	MOV	(R0)+,(R1)+
+	SOB	R2,10$
+	.PRINT	#DONE
+	.EXIT
+
+	.PSECT	DATA,RW,D
+SRC:	.WORD	1,2,3,4
+DST:	.BLKW	4
+DONE:	.ASCIZ	/DONE/
+	.EVEN
+	.END	START
