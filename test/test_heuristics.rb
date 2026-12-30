@@ -641,11 +641,14 @@ class TestHeuristics < Minitest::Test
   end
 
   def test_i_by_heuristics
+    ambiguous = all_fixtures("Assembly", "3D_PRG.I")
     assert_heuristics({
-      "Motorola 68K Assembly" => all_fixtures("Motorola 68K Assembly", "*.i"),
-      "SWIG" => all_fixtures("SWIG", "*.i"),
-      "Assembly" => all_fixtures("Assembly", "*.i")
+      "Motorola 68K Assembly" => all_fixtures("Motorola 68K Assembly", "*.[iI]"),
+      "SWIG" => all_fixtures("SWIG", "*.[iI]"),
+      "Assembly" => all_fixtures("Assembly", "*.[iI]") - ambiguous,
+      nil => ambiguous
     })
+    assert_equal Language["Assembly"], file_blob(ambiguous.first).language
   end
 
   def test_ice_by_heuristics
@@ -1120,12 +1123,15 @@ class TestHeuristics < Minitest::Test
   end
 
   def test_s_by_heuristics
+    ambiguous = all_fixtures("Unix Assembly", "support.S")
     assert_heuristics({
-      "ARM Assembly" => all_fixtures("ARM Assembly", "*.s"),
-      "Motorola 68K Assembly" => all_fixtures("Motorola 68K Assembly", "*.s"),
-      "Assembly" => all_fixtures("Assembly", "*.s"),
-      "Unix Assembly" => all_fixtures("Unix Assembly", "*.s")
+      "ARM Assembly" => all_fixtures("ARM Assembly", "*.[sS]"),
+      "Motorola 68K Assembly" => all_fixtures("Motorola 68K Assembly", "*.[sS]"),
+      "Assembly" => all_fixtures("Assembly", "*.[sS]"),
+      "Unix Assembly" => all_fixtures("Unix Assembly", "*.[sS]") - ambiguous,
+      nil => ambiguous
     })
+    assert_equal Language["Unix Assembly"], file_blob(ambiguous.first).language
   end
 
   def test_sc_by_heuristics
