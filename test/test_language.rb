@@ -306,6 +306,7 @@ class TestLanguage < Minitest::Test
     assert_equal '#f1e05a', Language['JavaScript'].color
     assert_equal '#3178c6', Language['TypeScript'].color
     assert_equal '#3d9970', Language['LSL'].color
+    assert_equal '#d87758', Language['Rattle'].color
   end
 
   def test_colors
@@ -321,6 +322,7 @@ class TestLanguage < Minitest::Test
     assert_equal 'lsl', Language['LSL'].ace_mode
     assert_equal 'javascript', Language['JavaScript'].ace_mode
     assert_equal 'fortran', Language['FORTRAN'].ace_mode
+    assert_equal 'rust', Language['Rattle'].ace_mode
   end
 
   def test_codemirror_mode

@@ -316,6 +316,7 @@ class TestBlob < Minitest::Test
     # Rattle uses both file and function attributes, as well as contracts.
     dialect = Blob.new("main.rt", "#![dialect(Rust)]\nfn main() {}\n")
     assert_equal "Rattle", dialect.language.name
+    assert_equal "source.rattle", dialect.language.tm_scope
     assert dialect.include_in_language_stats?
 
     total = Blob.new("total.rt", "#[total]\nfn identity(x: u32) -> u32 { x }\n")
