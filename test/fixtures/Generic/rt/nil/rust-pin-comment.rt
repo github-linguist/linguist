@@ -1,0 +1,11 @@
+//! The report normalizer leaves values it does not pin zeroed: counters vary
+//! between runs, so the golden does not pin zeroed: fields at all.
+//! A `&pin mut` reference is Rattle syntax; this prose is not code.
+// A block comment containing { pin future: F } is not a field.
+
+/// The build's stamp is removed. The test does not pin zeroed: counters.
+fn normalize(mut doc: serde_json::Value) -> serde_json::Value {
+    let _note = "a &pin mut reference in a string is not Rattle code";
+    doc["build_stamp"] = serde_json::Value::Null;
+    doc
+}

@@ -312,6 +312,200 @@ class TestBlob < Minitest::Test
     assert sample_blob("Go/testdata/foo.yml").vendored?
   end
 
+  def test_rattle
+    # Rattle marks its files with its own inner attributes, and uses contract
+    # clauses that have no Rust equivalent.
+    dialect = Blob.new("main.rt", "#![dialect(Rust)]\nfn main() {}\n")
+    assert_equal "Rattle", dialect.language.name
+    assert dialect.include_in_language_stats?
+
+    contract = Blob.new("clamp.rt", <<~RATTLE)
+      fn clamp(x: i32, lo: i32, hi: i32) -> i32
+          requires { lo <= hi }
+          ensures { result >= lo }
+      {
+          x
+      }
+    RATTLE
+    assert_equal "Rattle", contract.language.name
+
+    # Rattle ABI declarations can be `safe fn` and still carry contracts.
+    safe_fn = Blob.new("ffi.rt", <<~RATTLE)
+      unsafe extern "C" {
+          pub safe fn read(out: &mut [u8]) -> usize
+              ensures { result <= length out.old }
+          ;
+      }
+    RATTLE
+    assert_equal "Rattle", safe_fn.language.name
+
+    refute_equal "Rattle", Blob.new("safe-fn.rt", <<~RUST).language&.name
+      unsafe extern "C" {
+          pub safe fn abs(x: i32) -> i32;
+      }
+    RUST
+
+    # Inner and outer Rattle attributes, including crate-wide defaults.
+    ["#![total]", "#![never_panics]", "#![targets(\"x86_64-linux\")]",
+     "#[total]", "#[never_panics]", "#[partial]", "#[unconfined]"].each do |attribute|
+      blob = Blob.new("attribute.rt", "#{attribute}\nfn f() {}\n")
+      assert_equal "Rattle", blob.language.name, "expected #{attribute} to detect Rattle"
+    end
+
+    # Contract-free application code still carries Rattle's derivable Drop.
+    derive_drop = Blob.new("button.rt", "#[derive(Clone, Drop)]\nstruct Button {}\n")
+    assert_equal "Rattle", derive_drop.language.name
+    derive_where = Blob.new("guard.rt", "#[derive_where(Drop)]\nstruct Guard<T>(T);\n")
+    assert_equal "Rattle", derive_where.language.name
+    refute_equal "Rattle", Blob.new("derive-drop-import.rt", "use custom::Drop;\n#[derive(Drop)]\nstruct S;\n").language&.name
+    refute_equal "Rattle", Blob.new("plain-derive.rt", "#[derive(Debug, Clone)]\nstruct Plain {}\n").language&.name
+    refute_equal "Rattle", Blob.new("plain-derive-where.rt", "#[derive_where(Clone)]\nstruct Plain<T>(T);\n").language&.name
+
+    # Rattle's compiler-backed declaration attributes from the real standard
+    # library, intrinsic and FFI crates.
+    assert_equal "Rattle", Blob.new("intrinsic.rt", <<~RATTLE).language.name
+      #[intrinsic = "size_of"]
+      pub fn size_of<T>() -> usize;
+    RATTLE
+    assert_equal "Rattle", Blob.new("system-call.rt", <<~RATTLE).language.name
+      #[system_call = "read"]
+      unsafe fn raw_read(file: u32, buffer: *mut u8, size: usize) -> isize;
+    RATTLE
+    assert_equal "Rattle", Blob.new("foreign-path.rt", <<~RATTLE).language.name
+      #[rust_path = "std::primitive"]
+      extern "Rust" {
+          #[rust_name = "u64::isqrt"]
+          fn isqrt(value: u64) -> u64;
+      }
+    RATTLE
+    assert_equal "Rattle", Blob.new("derived-tuple.rt", <<~RATTLE).language.name
+      #[derived]
+      impl<T> Clone for (T,) {}
+    RATTLE
+    assert_equal "Rattle", Blob.new("long-tuples.rt", <<~RATTLE).language.name
+      #[long_tuples]
+      impl<A, B> Marker for (A, B) {}
+    RATTLE
+    assert_equal "Rattle", Blob.new("macro-derive.rt", <<~RATTLE).language.name
+      #[macro_derive(attributes(code, default))]
+      macro_rules! Coded { derive() ($($item:tt)*) => {}; }
+    RATTLE
+    assert_equal "Rattle", Blob.new("macro-derive-helper.rt", <<~RATTLE).language.name
+      #[macro_derive(attributes(base, code))]
+      macro_rules! Coded {
+          derive() ($($item:tt)*) => {};
+      }
+    RATTLE
+
+    # The first Rattle clause may sit on the function signature line.
+    assert_equal "Rattle", Blob.new("inline-clause.rt", <<~RATTLE).language.name
+      pub fn applied() -> u8 ensures { result ≡ 3 }
+      { 3 }
+    RATTLE
+    refute_equal "Rattle", Blob.new("where-spec.rt", <<~RUST).language&.name
+      fn f<T>() where T: for<'a> spec {}
+    RUST
+    # A return type or identifier ending in "spec"/"requires" is not a clause.
+    refute_equal "Rattle", Blob.new("timespec-return.rt", "fn f() -> Timespec {\n    Timespec::zero()\n}\n").language&.name
+    refute_equal "Rattle", Blob.new("contract-suffix.rt", "fn identity() -> i32 contract_requires { true } { 10 }\n").language&.name
+    refute_equal "Rattle", Blob.new("contract-suffix-ensures.rt", "fn identity() -> i32 contract_ensures { |_| true } { 10 }\n").language&.name
+
+    # Rattle's contract clause forms.
+    [
+      "requires { lo <= hi }",
+      "requires positive { lo <= hi }",
+      "requires* { lo <= hi }",
+      "ensures { result >= lo }",
+      "ensures sum { result ≡ n }",
+      "ensures* { result <= hi }",
+      "requires io { io.old ≡ [] }",
+      "ensures io { length io.new ≡ 0 }",
+      "always { ⊤ }",
+      "always io { ⊤ }",
+      "canceled { future.new ≡ future.old }",
+      "spec { λ run. limited_to (λ _ _. no_effects) this-clauses run }",
+      "total_if { ⊤ }",
+      "panics_only_if { ⊥ }",
+      "ghost limit: { ℕ }",
+    ].each do |clause|
+      blob = Blob.new("clause.rt", "fn f()\n    #{clause}\n{\n}\n")
+      assert_equal "Rattle", blob.language.name, "expected #{clause} to detect Rattle"
+    end
+
+    # Rattle's assembly functions and documented contract/library attributes.
+    assert_equal "Rattle", Blob.new("asm.rt", "asm fn quiet() for \"x86-64-v3\" { code }\n{}\n").language.name
+    assert_equal "Rattle", Blob.new("thread-local.rt", "#[thread_local(uses(Alloc))]\nstruct S;\n").language.name
+    assert_equal "Rattle", Blob.new("defines.rt", "#[unsafe(defines(declared::add))]\nfn add() {}\n").language.name
+
+    # Rattle's logic variables, inline ghost fields and inline pin fields.
+    assert_equal "Rattle", Blob.new("logic.rt", "fn f() -> u8\nwhere\n    l >= 1,\n    logic l\n{\n    0\n}\n").language.name
+    assert_equal "Rattle", Blob.new("ghost-field.rt", "struct S { value: u8, ghost even: { value % 2 ≡ 0 } }\n").language.name
+    assert_equal "Rattle", Blob.new("pin-field.rt", "struct S { pin future: F }\n").language.name
+    assert_equal "Rattle", Blob.new("pub-pin-field.rt", "pub struct S { pub pin future: F }\n").language.name
+    assert_equal "Rattle", Blob.new("pin-param.rt", "fn f(pin value: u8) {}\n").language.name
+    assert_equal "Rattle", Blob.new("pin-type.rt", "struct Pinned<T>(pin T);\n").language.name
+    assert_equal "Rattle", Blob.new("pin-self.rt", "fn finish(pin self);\n").language.name
+    # `&pin mut` is Rust pin-ergonomics sugar, not a Rattle-only construct.
+    refute_equal "Rattle", Blob.new("pin-ref.rt", "fn poll(&pin mut self) {}\n").language&.name
+    refute_equal "Rattle", Blob.new("pin-ref-type.rt", "fn f(x: &pin mut T) {}\n").language&.name
+    # Rust pin sugar may be split across lines; a bare `pin const` continuation
+    # is not a Rattle pinned type.
+    refute_equal "Rattle", Blob.new("pin-ref-continuation.rt", <<~RUST).language&.name
+      fn f() {
+          let x: Pin<&_> = &
+          pin const
+          foo;
+      }
+    RUST
+    refute_equal "Rattle", Blob.new("pin-comment.rt", "/// The test does not pin zeroed: counters.\nfn normalize() {}\n").language&.name
+    refute_equal "Rattle", Blob.new("pin-ref-comment.rt", "/// A `&pin mut` reference in prose.\nfn normalize() {}\n").language&.name
+    refute_equal "Rattle", Blob.new("pin-ref-string.rt", "fn note() { let _ = \"a &pin mut reference\"; }\n").language&.name
+    refute_equal "Rattle", Blob.new("ghost-prose.rt", "/// { ghost even: { true } }\nfn f() {}\n").language&.name
+    refute_equal "Rattle", Blob.new("pin-prose.rt", "// { pin future: F }\nfn f() {}\n").language&.name
+
+    # Rattle's exit status, named impls and Rust ABI.
+    assert_equal "Rattle", Blob.new("status.rt", "fn main() -> u8 {\n    0\n}\n").language.name
+    named_impl = Blob.new("named.rt", "impl Ord for Point as ByX {\n    fn cmp(&self, other: &Point) -> Ordering { Ordering::Equal }\n}\n")
+    assert_equal "Rattle", named_impl.language.name
+    refute_equal "Rattle", Blob.new("qualified.rt", "impl Trait for <T as Other>::Assoc {}\n").language&.name
+    assert_equal "Rattle", Blob.new("abi.rt", "extern \"Rattle\" fn allocate(size: usize) -> *mut u8;\n").language.name
+
+    # .rt is shared with other formats, so Rust sources, React Templates markup
+    # and raytracer scenes stay unclassified instead of becoming Rattle.
+    refute_equal "Rattle", Blob.new("main.rt", "fn main() {}\n").language&.name
+    refute_equal "Rattle", Blob.new("view.rt", "<div class=\"fiddle\"></div>\n").language&.name
+    refute_equal "Rattle", Blob.new("scene.rt", "C 0,3,-25 0,0,1 70\n").language&.name
+
+    # Rust positions that merely contain a clause keyword are not contracts.
+    refute_equal "Rattle", Blob.new("match.rt", "fn f(e: E) {\n    match e {\n        ghost => {}\n    }\n}\n").language&.name
+    refute_equal "Rattle", Blob.new("assign.rt", "fn f(mut spec: S) {\n    spec = S::default();\n}\n").language&.name
+    refute_equal "Rattle", Blob.new("call.rt", "fn main() {\n    requires (true);\n}\n").language&.name
+    refute_equal "Rattle", Blob.new("call-ensures.rt", "fn main() {\n    ensures (true);\n}\n").language&.name
+    refute_equal "Rattle", Blob.new("call-always.rt", "fn main() {\n    always (true);\n}\n").language&.name
+    refute_equal "Rattle", Blob.new("ghost-ident.rt", "fn f(ghost: u8) {\n    ghost as u8;\n}\n").language&.name
+    refute_equal "Rattle", Blob.new("fn-requires.rt", "fn requires() {}\nfn main() {\n    requires();\n}\n").language&.name
+
+    # Rust struct literals and custom attributes may resemble Rattle syntax.
+    refute_equal "Rattle", Blob.new("struct-literal.rt", "fn f() {\n    requires { value: true };\n}\n").language&.name
+    refute_equal "Rattle", Blob.new("custom-attr.rt", "#[str_form(Custom)]\nstruct S;\n").language&.name
+    refute_equal "Rattle", Blob.new("custom-intrinsic.rt", "#[intrinsic]\nfn f() {}\n").language&.name
+    refute_equal "Rattle", Blob.new("custom-system-call.rt", "#[system_call]\nfn f() {}\n").language&.name
+    refute_equal "Rattle", Blob.new("custom-rust-path.rt", "#[rust_path]\nstruct S;\n").language&.name
+    refute_equal "Rattle", Blob.new("rust-path-without-extern.rt", "#[rust_path = \"custom\"]\nstruct S;\n").language&.name
+    refute_equal "Rattle", Blob.new("custom-derived.rt", "#[derived]\nstruct S;\n").language&.name
+    refute_equal "Rattle", Blob.new("custom-long-tuples.rt", "#[long_tuples]\nstruct S;\n").language&.name
+    refute_equal "Rattle", Blob.new("custom-macro-derive.rt", "#[macro_derive]\nstruct S;\n").language&.name
+    refute_equal "Rattle", Blob.new("custom-macro-attr.rt", "#[macro_derive(attributes(custom))]\nstruct S;\n").language&.name
+    refute_equal "Rattle", Blob.new("plain-logic.rt", "fn logic() {}\n").language&.name
+    refute_equal "Rattle", Blob.new("pin-borrow.rt", "fn f(pin: u8) {\n    let _ = &pin;\n}\n").language&.name
+
+    # A shebang still wins over the extension.
+    assert_equal "Shell", Blob.new("cube.rt", "#!/bin/sh\nmged -c cube.g\n").language.name
+
+    # Rust detection is unaffected.
+    assert_equal "Rust", Blob.new("main.rs", "fn main() {}\n").language.name
+  end
+
   def test_language
     # Failures are reasonable in some cases, such as when a file is fully valid in more than one language.
     allowed_failures = {

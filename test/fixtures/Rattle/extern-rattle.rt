@@ -1,0 +1,3 @@
+extern "Rattle" fn allocate(size: usize) -> *mut u8;
+
+unsafe extern "Rattle" fn deallocate(ptr: *mut u8, size: usize);

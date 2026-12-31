@@ -1,0 +1,18 @@
+pub fn clamp(x: i32, lo: i32, hi: i32) -> i32
+    requires { lo <= hi }
+    requires* { lo <= hi }
+    ensures { result >= lo }
+    ensures* { result <= hi }
+    total_if { true }
+    panics_only_if { false }
+{
+    if x < lo { lo } else if x > hi { hi } else { x }
+}
+
+async fn wait<F>(future: F)
+    canceled { future.new ≡ future.old }
+    always io { ⊤ }
+    requires io { io.old ≡ [] }
+    ensures io { length io.new ≡ 0 }
+{
+}

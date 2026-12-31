@@ -1,0 +1,10 @@
+#[repr(C)]
+#[cfg(test)]
+#[inline]
+#[track_caller]
+#[may_dangle]
+#[lang = "sized"]
+#[thread_local]
+#[global_allocator]
+#[unsafe(no_mangle)]
+struct Plain<T>(T);

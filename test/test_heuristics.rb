@@ -1119,6 +1119,15 @@ class TestHeuristics < Minitest::Test
     })
   end
 
+  def test_rt_by_heuristics
+    # .rt is also used by React Templates and by raytracer scene formats, so only
+    # Rattle's own attributes and contract clauses may claim it.
+    assert_heuristics({
+      "Rattle" => all_fixtures("Rattle", "*.rt"),
+      nil => Dir.glob("#{fixtures_path}/Generic/rt/nil/*")
+    })
+  end
+
   def test_s_by_heuristics
     assert_heuristics({
       "ARM Assembly" => all_fixtures("ARM Assembly", "*.s"),

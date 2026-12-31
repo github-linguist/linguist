@@ -1,0 +1,5 @@
+fn assign(mut spec: Spec) {
+    spec = Spec::default();
+    let ghost = spec.value;
+    ghost + 1;
+}

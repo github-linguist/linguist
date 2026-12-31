@@ -1,0 +1,6 @@
+fn keywords(requires: bool, ensures: bool, ghost: u8, spec: u8, pin: u8, elim: u8) -> u8 {
+    let always = requires as u8;
+    let total_if = ensures as u8;
+    let panics_only_if = ghost as u8;
+    spec + pin + elim + always + total_if + panics_only_if
+}

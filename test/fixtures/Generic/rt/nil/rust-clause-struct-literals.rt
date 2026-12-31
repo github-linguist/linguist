@@ -1,0 +1,32 @@
+fn block_start() {
+    requires { value: true };
+    ensures { value: false };
+}
+
+fn after_equals() {
+    let x =
+        requires { value: true };
+    let y = ensures { value: false };
+}
+
+fn call_arguments() {
+    consume(
+        requires { value: true },
+    );
+    consume(
+        other,
+        requires { value: true },
+    );
+}
+
+fn array_elements() {
+    let xs = [
+        requires { value: true },
+    ];
+}
+
+mod inner {
+    fn nested() {
+        requires { value: true };
+    }
+}

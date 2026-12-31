@@ -1,0 +1,5 @@
+impl Ord for Point as ByX {
+    fn cmp(&self, other: &Point) -> Ordering {
+        self.x.cmp(&other.x)
+    }
+}

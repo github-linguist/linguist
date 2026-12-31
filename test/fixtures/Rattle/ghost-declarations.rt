@@ -1,0 +1,14 @@
+pub struct Even {
+    value: u8,
+    ghost even: { value % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+}
+
+fn check(n: u8)
+    ghost limit: { ℕ }
+    requires { n < limit }
+{
+}

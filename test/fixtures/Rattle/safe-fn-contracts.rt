@@ -1,0 +1,6 @@
+unsafe extern "C" {
+    // Rattle's `safe fn` ABI declarations may carry contracts.
+    pub safe fn read(out: &mut [u8]) -> usize
+        ensures { result <= length out.old }
+    ;
+}

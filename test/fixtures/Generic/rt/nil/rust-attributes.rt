@@ -1,0 +1,7 @@
+#[derive(Debug, Clone)]
+#[derive_where(Clone)]
+#[inline]
+#[allow(dead_code)]
+struct Plain {
+    value: u8,
+}

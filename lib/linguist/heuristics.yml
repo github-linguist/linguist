@@ -941,6 +941,78 @@ disambiguations:
     pattern: '^[ \t]*module[ \t]+\w+(?:::\w+)*[ \t]*\r?$'
   - language: RouterOS Script
     pattern: '^[ \t]*:(?:local|global)[ \t]+[A-Za-z0-9]+(?:[ \t;]|\r?$)'
+# Rattle: .rt is also used by React Templates and by raytracer scene formats, so it
+# is listed in generic.yml and content decides. The patterns are Rattle-only: its
+# attributes, its contract/proof clauses (requires/ensures/ghost/...), its named
+# impls, its exit status on main, its Rust ABI, and its derivable Drop (Drop cannot
+# be derived in Rust). A contract clause is only recognized after a function
+# signature and before its body, which keeps Rust struct literals such as
+# `requires { .. }` and calls such as `requires (true);` out.
+- extensions: ['.rt']
+  rules:
+  - language: Rattle
+    pattern: '^\s*(?:(?:pub(?:\s*\([^)]*\))?|default|async|unsafe|safe|const|extern\s+"[^"]*")\s+)*fn\b[^\n{]*\n(?:[^\n{]*\n)*?[ \t]*\b(?:requires|ensures|always|total_if|panics_only_if|canceled|spec)\b(?:[ \t]*\*)?[ \t]*(?:[A-Za-z_]\w*[ \t]*)?\{'
+  # Rattle also accepts the first clause on the signature line. Requiring the
+  # keyword immediately after the parameter list (or return type) keeps Rust
+  # `where` clauses such as `fn f<T>() where T: spec {}` out.
+  - language: Rattle
+    pattern: '^\s*(?:(?:pub(?:\s*\([^)]*\))?|default|async|unsafe|safe|const|extern\s+"[^"]*")\s+)*fn\b[^\n{]*?\)\s*(?:->\s*[^\n{]+)?\s*\b(?:requires|ensures|always|total_if|panics_only_if|canceled|spec)\b(?:[ \t]*\*)?[ \t]*(?:[A-Za-z_]\w*[ \t]*)?\{'
+  # Keep ghost/pin fields on code lines. Excluding comment and string
+  # delimiters before the field prevents prose like "{ ghost even: ..." or
+  # "does not pin zeroed:" from claiming a Rust file.
+  - language: Rattle
+    pattern: '^[ \t]*(?:[^/"\x27\n]*?[,{][ \t]*)?ghost[ \t]*(?:\{|[A-Za-z_]\w*[ \t]*(?::|=)[ \t]*\{)'
+  - language: Rattle
+    pattern: '^[ \t]*(?:[^/"\x27\n]*?[,{(][ \t]*)?(?:pub[ \t]+)?pin[ \t]+[A-Za-z_]\w*[ \t]*:'
+  # Rattle's pinned type position: `pin T`, `pin self`, and tuple fields such as
+  # `Pinned(pin u8)`. The delimiter anchor excludes line-broken Rust pin sugar
+  # (`&` newline `pin const`), as well as `&pin mut`, which is shared with Rust.
+  - language: Rattle
+    pattern: '^[ \t]*(?:[^/"\x27\n]*?[,{(][ \t]*)(?:pub[ \t]+)?pin[ \t]+(?:[A-Za-z_]\w*|self)[ \t]*(?:[,)>\]\};]|$)'
+  - language: Rattle
+    pattern: '^\s*elim\b[ \t]+[A-Za-z_][\w.]*[ \t]*\['
+  # Rattle's compiler-backed attributes. Rust accepts unknown attributes, but
+  # these exact forms are emitted by Rattle's intrinsic/system-call/FFI
+  # machinery and do not occur in the ordinary-Rust negative corpus.
+  - language: Rattle
+    pattern: '^\s*#\[(?:intrinsic|system_call)\s*=\s*"[^"\n]+"\]'
+  - language: Rattle
+    and:
+    - pattern: '^\s*#\[rust_path\s*=\s*"[^"\n]+"\]'
+    - pattern: '^\s*extern\s+"Rust"'
+  - language: Rattle
+    pattern: '^\s*#\[(?:derived|long_tuples)\]\s*\n[ \t]*impl\b'
+  - language: Rattle
+    pattern: '^\s*#\[macro_derive\s*\([^\n]*\]\s*\n[ \t]*macro_rules!\s+[A-Za-z_]\w*(?:[^\n]*\bderive|[^\n]*\n[ \t]*derive)\s*\('
+  - language: Rattle
+    pattern: '^\s*#!\[(?:dialect|targets|total|never_panics)\b'
+  - language: Rattle
+    pattern: '^\s*#\[(?:total|never_panics|partial|unconfined)\b'
+  - language: Rattle
+    pattern: '^\s*#\[derive_where\([^)]*\bDrop\b[^)]*\)\]'
+  # A proc-macro crate can also export a derive named Drop. Rattle derives
+  # Drop intrinsically, so an explicit import of Drop rules this out.
+  - language: Rattle
+    and:
+    - pattern: '^\s*#\[derive\([^)]*\bDrop\b[^)]*\)\]'
+    - negative_pattern: '^\s*use\s+[A-Za-z_][\w:]*::Drop\s*;'
+  - language: Rattle
+    and:
+    - pattern: '^(?:pub\s+)?fn\s+main\s*\(\s*\)\s*->\s*u8\b'
+    - negative_pattern: '^\s*mod\s+\w+\s*\{(?:[ \t]*(?://[^\n]*)?\n)*fn\s+main\s*\(\s*\)\s*->\s*u8\b'
+  # Named impls put the name immediately before the body. Requiring that brace
+  # keeps qualified types such as `<T as Trait>::Assoc` from matching.
+  - language: Rattle
+    pattern: '^\s*(?:unsafe\s+)?impl\b[^\n{]*\bas\s+[A-Za-z_]\w*\s*\{'
+  - language: Rattle
+    pattern: '^\s*(?:unsafe\s+)?extern\s+"Rattle"'
+  - language: Rattle
+    pattern: '^\s*(?:pub\s+)?asm\s+fn\b'
+  - language: Rattle
+    pattern: '^\s*#\[(?:thread_local\(uses\(|unsafe\(defines\()'
+  - language: Rattle
+    pattern: '^\s*logic\s+[A-Za-z_]\w*\s*[,{]?\s*$'
+
 - extensions: ['.s']
   rules:
   - language: ARM Assembly

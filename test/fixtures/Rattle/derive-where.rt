@@ -1,0 +1,4 @@
+#[derive_where(Drop)]
+struct Guard<T> {
+    value: T,
+}

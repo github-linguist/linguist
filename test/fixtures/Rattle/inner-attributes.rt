@@ -1,0 +1,9 @@
+#![dialect(Rust)]
+#![total]
+#![never_panics]
+#![targets("x86_64-linux")]
+#![unconfined]
+
+fn main() -> u8 {
+    0
+}

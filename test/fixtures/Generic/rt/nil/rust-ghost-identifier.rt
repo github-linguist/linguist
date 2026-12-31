@@ -1,0 +1,7 @@
+// A block comment containing { ghost even: { true } } is not a ghost field.
+
+fn adjust(ghost: u8) -> u8 {
+    ghost as u8;
+    let spec = ghost;
+    spec + 1
+}

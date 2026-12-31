@@ -1,0 +1,9 @@
+#[total]
+#[never_panics]
+pub fn max(x: u8, y: u8) -> u8 {
+    if x < y { y } else { x }
+}
+
+#[partial]
+#[unconfined]
+fn log() {}

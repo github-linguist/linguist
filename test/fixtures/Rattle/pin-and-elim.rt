@@ -1,0 +1,15 @@
+pub struct Task<F> {
+    pin future: F,
+    pub pin inner: F,
+}
+
+fn unwrap_or_zero(value: Option<u8>) -> u8
+    ensures {
+        elim value [
+            | Some x ↦ result ≡ x
+            | None ↦ result ≡ 0
+        ]
+    }
+{
+    value.unwrap_or(0)
+}
