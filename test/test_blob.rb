@@ -329,6 +329,11 @@ class TestBlob < Minitest::Test
     RATTLE
     assert_equal "Rattle", contract.language.name
 
+    # Contract-free application code still carries Rattle's derivable Drop.
+    derive_drop = Blob.new("button.rt", "#[derive(Clone, Drop)]\nstruct Button {}\n")
+    assert_equal "Rattle", derive_drop.language.name
+    refute_equal "Rattle", Blob.new("plain-derive.rt", "#[derive(Debug, Clone)]\nstruct Plain {}\n").language&.name
+
     # .rt is shared with other formats, so Rust sources, React Templates markup
     # and raytracer scenes stay unclassified instead of becoming Rattle.
     refute_equal "Rattle", Blob.new("main.rt", "fn main() {}\n").language&.name

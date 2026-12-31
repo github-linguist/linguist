@@ -942,9 +942,10 @@ disambiguations:
   - language: RouterOS Script
     pattern: '^[ \t]*:(?:local|global)[ \t]+[A-Za-z0-9]+(?:[ \t;]|\r?$)'
 # Rattle: .rt is also used by React Templates and by raytracer scene formats, so it
-# is listed in generic.yml and content decides. Both patterns are Rattle-only: its
-# inner attributes, and its contract/proof clauses (requires/ensures/ghost/...), which
-# have no Rust counterpart. A clause must begin an expression, which keeps Rust
+# is listed in generic.yml and content decides. The patterns are Rattle-only: its
+# inner attributes, its contract/proof clauses (requires/ensures/ghost/...), which
+# have no Rust counterpart, and its derivable Drop (Drop cannot be derived in Rust).
+# A clause must begin an expression, which keeps Rust
 # positions such as `ghost => ...`, `spec = ...` and struct fields out.
 - extensions: ['.rt']
   rules:
@@ -952,6 +953,8 @@ disambiguations:
     pattern: '^\s*#!\[(?:dialect|targets|total|never_panics)\b'
   - language: Rattle
     pattern: '^\s*(?:requires|ensures|always|ghost|spec|elim|pin|total_if|panics_only_if)\b[ \t]+(?![=:,.;)\]])\S'
+  - language: Rattle
+    pattern: '^\s*#\[derive\([^)]*\bDrop\b[^)]*\)\]'
 
 - extensions: ['.s']
   rules:
