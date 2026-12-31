@@ -941,6 +941,18 @@ disambiguations:
     pattern: '^[ \t]*module[ \t]+\w+(?:::\w+)*[ \t]*\r?$'
   - language: RouterOS Script
     pattern: '^[ \t]*:(?:local|global)[ \t]+[A-Za-z0-9]+(?:[ \t;]|\r?$)'
+# React Templates and raytracer scenes also use .rt. Look for Rattle
+# attributes, contracts or a derived Drop. Skip Rust match arms,
+# assignments and calls such as 'requires (true);'.
+- extensions: ['.rt']
+  rules:
+  - language: Rattle
+    pattern: '^[ \t]*#(?:!\[(?:dialect|targets|total|never_panics)\b|\[total\])'
+  - language: Rattle
+    pattern: '^[ \t]*(?:requires|ensures|always|ghost|spec|elim|pin|total_if|panics_only_if)\b[ \t]+[^\s=:,.;()\]]'
+  - language: Rattle
+    pattern: '^[ \t]*#\[derive\([^)]*\bDrop\b[^)]*\)\]'
+
 - extensions: ['.s']
   rules:
   - language: ARM Assembly
