@@ -313,11 +313,13 @@ class TestBlob < Minitest::Test
   end
 
   def test_rattle
-    # Rattle marks its files with its own inner attributes, and uses contract
-    # clauses that have no Rust equivalent.
+    # Rattle uses both file and function attributes, as well as contracts.
     dialect = Blob.new("main.rt", "#![dialect(Rust)]\nfn main() {}\n")
     assert_equal "Rattle", dialect.language.name
     assert dialect.include_in_language_stats?
+
+    total = Blob.new("total.rt", "#[total]\nfn identity(x: u32) -> u32 { x }\n")
+    assert_equal "Rattle", total.language.name
 
     contract = Blob.new("clamp.rt", <<~RATTLE)
       fn clamp(x: i32, lo: i32, hi: i32) -> i32
@@ -343,6 +345,8 @@ class TestBlob < Minitest::Test
     # Rust positions that merely contain a clause keyword are not contracts.
     refute_equal "Rattle", Blob.new("match.rt", "fn f(e: E) {\n    match e {\n        ghost => {}\n    }\n}\n").language&.name
     refute_equal "Rattle", Blob.new("assign.rt", "fn f(mut spec: S) {\n    spec = S::default();\n}\n").language&.name
+    call = Blob.new("call.rt", "fn f() {\n    requires (true);\n}\n")
+    refute_equal "Rattle", call.language&.name
 
     # A shebang still wins over the extension.
     assert_equal "Shell", Blob.new("cube.rt", "#!/bin/sh\nmged -c cube.g\n").language.name
